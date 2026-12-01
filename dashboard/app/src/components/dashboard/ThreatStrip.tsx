@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
 import { DashboardMetrics } from '../../types';
 import { dashboardService } from '../../services/api';
-import { PRIORITY_TIER_COLORS } from '../../constants/colors';
+import { usePriorityTierTitle } from '../../hooks/usePriorityTierTitle';
 
 interface ThreatStripProps {
   metrics: DashboardMetrics;
@@ -39,6 +39,7 @@ function TrendIndicator({ delta }: { delta: number }) {
 export function ThreatStrip({ metrics }: ThreatStripProps) {
   const actionNow = metrics.action_now;
   const backlog = metrics.total_active_vulnerabilities;
+  const tierTitle = usePriorityTierTitle();
 
   const { data: trends } = useQuery({
     queryKey: ['vuln-trends-weekly'],
@@ -74,7 +75,7 @@ export function ThreatStrip({ metrics }: ThreatStripProps) {
           {TIERS.map(t => (
             <span
               key={t.key}
-              title={PRIORITY_TIER_COLORS[t.key].title}
+              title={tierTitle(t.key)}
               className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-mono"
               style={{ borderColor: 'var(--color-border)' }}
             >

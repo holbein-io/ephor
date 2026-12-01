@@ -100,17 +100,17 @@ export const PRIORITY_TIER_COLORS = {
   P0: {
     tailwind: 'text-severity-critical bg-severity-critical/10 border-severity-critical/30',
     label: 'P0',
-    title: 'P0 - Act now: deployed, on CISA KEV, and fixable'
+    title: 'P0 - Act now'
   },
   P1: {
     tailwind: 'text-severity-high bg-severity-high/10 border-severity-high/30',
     label: 'P1',
-    title: 'P1 - Urgent: deployed, exploitable, and fixable'
+    title: 'P1 - Urgent'
   },
   P2: {
     tailwind: 'text-severity-medium bg-severity-medium/10 border-severity-medium/30',
     label: 'P2',
-    title: 'P2 - Plan: deployed and exploitable, no fix available yet'
+    title: 'P2 - Plan'
   },
   P3: {
     tailwind: 'text-text-secondary bg-bg-tertiary border-border',

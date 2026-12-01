@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
 import { dashboardService } from '../services/api';
-import { PRIORITY_TIER_COLORS } from '../constants/colors';
+import { usePriorityTierTitle } from '../hooks/usePriorityTierTitle';
 
 interface PriorityHeatmapProps {
   maxNamespaces?: number;
@@ -28,6 +28,7 @@ const TIER_TEXT: Record<Tier, string> = {
 
 export function PriorityHeatmap({ maxNamespaces = 6 }: PriorityHeatmapProps) {
   const navigate = useNavigate();
+  const tierTitle = usePriorityTierTitle();
 
   const { data, isLoading, error } = useQuery({
     queryKey: ['namespace-priority'],
@@ -83,7 +84,7 @@ export function PriorityHeatmap({ maxNamespaces = 6 }: PriorityHeatmapProps) {
       {TIERS.map(tier => (
         <div
           key={tier}
-          title={PRIORITY_TIER_COLORS[TIER_LABELS[tier]].title}
+          title={tierTitle(TIER_LABELS[tier])}
           className="font-mono font-semibold text-text-tertiary uppercase tracking-wide text-micro px-2 py-1.5"
         >
           {TIER_LABELS[tier]}
