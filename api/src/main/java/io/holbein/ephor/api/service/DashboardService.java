@@ -3,14 +3,15 @@ package io.holbein.ephor.api.service;
 import io.holbein.ephor.api.dto.dashboard.DashboardMetricsResponse;
 import io.holbein.ephor.api.dto.dashboard.NamespaceComparisonResponse;
 import io.holbein.ephor.api.dto.dashboard.NamespacePriorityResponse;
+import io.holbein.ephor.api.dto.dashboard.PriorityRuleResponse;
 import io.holbein.ephor.api.dto.dashboard.VulnerabilityTrendResponse;
 import io.holbein.ephor.api.entity.VulnerabilityInstance;
 import io.holbein.ephor.api.model.enums.EscalationStatus;
 import io.holbein.ephor.api.model.enums.SeverityLevel;
+import io.holbein.ephor.api.prioritization.PriorityTiers;
 import io.holbein.ephor.api.repositories.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -25,9 +26,7 @@ public class DashboardService {
     private final VulnerabilityInstanceRepository instanceRepository;
     private final EscalationRepository escalationRepository;
     private final WorkloadRepository workloadRepository;
-
-    @Value("${ephor.enrichment.epss-threshold:0.10}")
-    private double epssThreshold;
+    private final PriorityTiers priorityTiers;
 
     public DashboardMetricsResponse getMetrics() {
         List<VulnerabilityInstance.InstanceStatus> activeStatuses = List.of(
@@ -63,7 +62,7 @@ public class DashboardService {
     }
 
     public List<NamespacePriorityResponse> getNamespacePriority() {
-        List<Object[]> rows = instanceRepository.namespacePriorityComparison(epssThreshold);
+        List<Object[]> rows = instanceRepository.namespacePriorityComparison();
         List<NamespacePriorityResponse> result = new ArrayList<>();
         for (Object[] row : rows) {
             result.add(new NamespacePriorityResponse(
@@ -75,6 +74,10 @@ public class DashboardService {
             ));
         }
         return result;
+    }
+
+    public List<PriorityRuleResponse> getPriorityRules() {
+        return priorityTiers.rules();
     }
 
     public List<VulnerabilityTrendResponse> getTrends(int days) {
@@ -130,7 +133,7 @@ public class DashboardService {
         for (int tier = 0; tier <= 3; tier++) {
             map.put("P" + tier, 0L);
         }
-        for (Object[] row : instanceRepository.priorityTierTotals(epssThreshold)) {
+        for (Object[] row : instanceRepository.priorityTierTotals()) {
             int tier = ((Number) row[0]).intValue();
             long count = ((Number) row[1]).longValue();
             map.put("P" + tier, count);

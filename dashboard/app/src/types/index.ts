@@ -458,6 +458,11 @@ export interface NamespaceComparison {
   low: number;
 }
 
+export interface PriorityRule {
+  tier: string;
+  condition: string;
+}
+
 export interface NamespacePriority {
   namespace: string;
   p0: number;

@@ -60,7 +60,11 @@ ephor:
     epss-url: ${EPHOR_ENRICHMENT_EPSS_URL:https://epss.empiricalsecurity.com/epss_scores-current.csv.gz}
     refresh-interval: ${EPHOR_ENRICHMENT_REFRESH_INTERVAL:86400000}
     initial-delay: ${EPHOR_ENRICHMENT_INITIAL_DELAY:30000}
+    # Deprecated: only feeds the default tier rules; set ephor.prioritization.tiers instead.
     epss-threshold: ${EPHOR_ENRICHMENT_EPSS_THRESHOLD:0.10}
+  # Priority tier rules (ADR-008). Without `tiers`, the ADR-004 defaults apply.
+  prioritization:
+    epss-missing: ${EPHOR_PRIORITIZATION_EPSS_MISSING:treat-as-zero}
 
 # Authentication configuration (oauth2-proxy)
 auth:

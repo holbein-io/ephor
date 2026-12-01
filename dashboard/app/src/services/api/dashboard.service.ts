@@ -3,7 +3,8 @@ import {
   DashboardMetrics,
   VulnerabilityTrend,
   NamespaceComparison,
-  NamespacePriority
+  NamespacePriority,
+  PriorityRule
 } from '../../types';
 
 export const dashboardService = {
@@ -25,5 +26,9 @@ export const dashboardService = {
 
   async getNamespacePriority(): Promise<NamespacePriority[]> {
     return apiClient.get('/dashboard/namespace-priority');
+  },
+
+  async getPriorityRules(): Promise<PriorityRule[]> {
+    return apiClient.get('/dashboard/priority-rules');
   }
 };

@@ -3,6 +3,7 @@ package io.holbein.ephor.api.controller;
 import io.holbein.ephor.api.dto.dashboard.DashboardMetricsResponse;
 import io.holbein.ephor.api.dto.dashboard.NamespaceComparisonResponse;
 import io.holbein.ephor.api.dto.dashboard.NamespacePriorityResponse;
+import io.holbein.ephor.api.dto.dashboard.PriorityRuleResponse;
 import io.holbein.ephor.api.dto.dashboard.VulnerabilityTrendResponse;
 import io.holbein.ephor.api.service.DashboardService;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -46,5 +47,10 @@ public class DashboardController {
     @GetMapping("/namespace-priority")
     public List<NamespacePriorityResponse> getNamespacePriority() {
         return dashboardService.getNamespacePriority();
+    }
+
+    @GetMapping("/priority-rules")
+    public List<PriorityRuleResponse> getPriorityRules() {
+        return dashboardService.getPriorityRules();
     }
 }

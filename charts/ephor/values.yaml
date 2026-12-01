@@ -61,6 +61,19 @@ api:
       syncInterval: "1800000"  # 30 minutes in ms
       # teamMapping is configured via extraEnv (Spring relaxed binding)
 
+  # Priority tier rules (ADR-008), passed to the API as SPRING_APPLICATION_JSON.
+  # Empty keeps the defaults. Rules are evaluated top-down, first match wins:
+  #   epss-missing: treat-as-zero   # or ignore-condition
+  #   tiers:
+  #     - tier: P0
+  #       when:
+  #         all:
+  #           - fixable: true
+  #           - any:
+  #               - kev: true
+  #               - epss-min: 0.7
+  prioritization: {}
+
   extraEnv: []
   extraEnvFrom: []
 
