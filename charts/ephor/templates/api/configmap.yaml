@@ -24,3 +24,6 @@ data:
   EPHOR_USER_DIRECTORY_GITHUB_ORG: {{ .Values.api.userDirectory.github.org | quote }}
   EPHOR_USER_DIRECTORY_GITHUB_SYNC_INTERVAL: {{ .Values.api.userDirectory.github.syncInterval | quote }}
   {{- end }}
+  {{- with .Values.api.prioritization }}
+  SPRING_APPLICATION_JSON: {{ dict "ephor" (dict "prioritization" .) | toJson | quote }}
+  {{- end }}
