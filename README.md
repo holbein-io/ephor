@@ -69,12 +69,16 @@ Prerequisites: JDK 25, a running PostgreSQL instance (or start one with Docker C
 docker compose up postgres -d
 
 # Run the API
-SPRING_PROFILES_ACTIVE=local ./gradlew :api:bootRun
+SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/ephor \
+SPRING_DATASOURCE_USERNAME=ephor \
+SPRING_DATASOURCE_PASSWORD=ephor \
+AUTH_DEV_ENABLED=true \
+./gradlew :api:bootRun
 ```
 
 The API is available at `http://localhost:8080/api/v1`.
 
-API documentation (Swagger UI) is available at `http://localhost:8080/api/v1/swagger-ui/index.html` when the API is running. The raw OpenAPI spec can be fetched from `http://localhost:8080/api/v1/api-docs`.
+Swagger UI is off by default. With `SPRINGDOC_API_DOCS_ENABLED=true` and `SPRINGDOC_SWAGGER_UI_ENABLED=true` it is served at `http://localhost:8080/api/v1/swagger-ui/index.html`, and the raw OpenAPI spec at `http://localhost:8080/api/v1/api-docs`.
 
 ### Dashboard
 
@@ -103,8 +107,12 @@ cd dashboard/app && npm test
 A Helm chart is provided in `charts/ephor/`.
 
 ```bash
-helm install ephor charts/ephor
+helm install ephor charts/ephor \
+  --set api.auth.oidc.issuerUri=https://idp.example.com/realms/ephor \
+  --set api.auth.oidc.audience=ephor-app
 ```
+
+The API does not start without an OIDC issuer and audience. See the [authentication guide](https://docs.holbein.io/guide/authentication).
 
 ### Key Configuration Values
 
@@ -135,9 +143,9 @@ All runtime configuration follows the 12-factor methodology and is managed throu
 
 | Variable | Description | Default |
 |---|---|---|
-| `SPRING_DATASOURCE_URL` | JDBC connection string | `jdbc:postgresql://localhost:5432/ephor` |
-| `SPRING_DATASOURCE_USERNAME` | Database username | `ephor` |
-| `SPRING_DATASOURCE_PASSWORD` | Database password | `ephor` |
+| `SPRING_DATASOURCE_URL` | JDBC connection string, e.g. `jdbc:postgresql://localhost:5432/ephor` | _(required)_ |
+| `SPRING_DATASOURCE_USERNAME` | Database username | _(required)_ |
+| `SPRING_DATASOURCE_PASSWORD` | Database password | _(required)_ |
 | `AUTH_OIDC_ISSUER_URI` | Issuer URL of the OIDC provider whose tokens the API accepts | _(required)_ |
 | `AUTH_OIDC_AUDIENCE` | Audience the tokens must carry | _(required)_ |
 | `AUTH_OIDC_GROUPS_CLAIM` | Token claim holding group or role values | `groups` |

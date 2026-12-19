@@ -31,7 +31,8 @@ Prerequisites: JDK 25, a running PostgreSQL instance.
 
 ```bash
 docker compose up postgres -d
-SPRING_PROFILES_ACTIVE=local ./gradlew :api:bootRun
+SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/ephor SPRING_DATASOURCE_USERNAME=ephor SPRING_DATASOURCE_PASSWORD=ephor \
+  AUTH_DEV_ENABLED=true ./gradlew :api:bootRun
 ```
 
 ### Dashboard (React / TypeScript)
