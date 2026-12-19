@@ -1,8 +1,9 @@
 package io.holbein.ephor.api.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.SerializationFeature;
+import tools.jackson.databind.json.JsonMapper;
 import io.holbein.ephor.api.dto.sbom.SbomIngestRequest;
 import io.holbein.ephor.api.dto.sbom.SbomIngestResponse;
 import io.holbein.ephor.api.entity.SbomDocument;
@@ -38,9 +39,10 @@ public class SbomIngestionService {
                                 SbomIndexingService sbomIndexingService) {
         this.sbomDocumentRepository = sbomDocumentRepository;
         this.sbomIndexingService = sbomIndexingService;
-        this.canonicalMapper = new ObjectMapper();
-        this.canonicalMapper.configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS, true);
-        this.canonicalMapper.configure(SerializationFeature.INDENT_OUTPUT, false);
+        this.canonicalMapper = JsonMapper.builder()
+                .enable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS)
+                .disable(SerializationFeature.INDENT_OUTPUT)
+                .build();
     }
 
     @Transactional
@@ -147,7 +149,7 @@ public class SbomIngestionService {
     private byte[] serializeCanonical(Map<String, Object> sbom) {
         try {
             return canonicalMapper.writeValueAsBytes(sbom);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw ValidationException.singleField("sbom", "Failed to serialize SBOM document");
         }
     }

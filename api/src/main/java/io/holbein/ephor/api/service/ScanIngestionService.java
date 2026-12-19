@@ -9,7 +9,7 @@ import io.holbein.ephor.api.model.enums.ScanStatus;
 import io.holbein.ephor.api.service.WorkloadIngestionService.WorkloadIngestResult;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.retry.support.RetryTemplate;
+import org.springframework.core.retry.RetryTemplate;
 import org.springframework.stereotype.Service;
 
 import java.util.HashSet;
@@ -48,7 +48,7 @@ public class ScanIngestionService {
 
         for (WorkloadData workloadData : request.getWorkloads()) {
             try {
-                WorkloadIngestResult result = ingestRetryTemplate.execute(context ->
+                WorkloadIngestResult result = ingestRetryTemplate.invoke(() ->
                         workloadIngestionService.ingestWorkload(scanId, workloadData, skipAutoResolve));
 
                 totalVulnerabilities += result.vulnerabilityCount();

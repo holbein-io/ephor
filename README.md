@@ -42,7 +42,7 @@ Trivy and Grype find your CVEs — thousands of them. Then the JSON scrolls off 
                  +-----------------+
 ```
 
-**Tech stack:** Java 21, Spring Boot 3.5, React 19, TypeScript, Vite, Tailwind CSS, PostgreSQL 17
+**Tech stack:** Java 25, Spring Boot 4.2, React 19, TypeScript, Vite, Tailwind CSS, PostgreSQL 17
 
 ## Quick Start
 
@@ -62,7 +62,7 @@ Open [http://localhost:3000](http://localhost:3000) to access the dashboard.
 
 ### API
 
-Prerequisites: JDK 21, a running PostgreSQL instance (or start one with Docker Compose).
+Prerequisites: JDK 25, a running PostgreSQL instance (or start one with Docker Compose).
 
 ```bash
 # Start only PostgreSQL

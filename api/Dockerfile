@@ -1,4 +1,4 @@
-FROM --platform=$BUILDPLATFORM eclipse-temurin:21-jdk-alpine@sha256:bcc7ec7e8fef937ba9f01ee5f810361d722c6b5dbe19ac188ab7b25c1a4dd2c9 AS build
+FROM --platform=$BUILDPLATFORM eclipse-temurin:25-jdk-alpine@sha256:22edbb1021420ae6e248519d1af07577742314d67d4c60fcbb2e285b7e47fa78 AS build
 
 WORKDIR /workspace
 
@@ -8,6 +8,8 @@ COPY build.gradle build.gradle
 COPY gradle.properties gradle.properties
 COPY settings.gradle settings.gradle
 COPY api/build.gradle api/build.gradle
+# Gradle 9 refuses a settings include without its directory.
+COPY dashboard/build.gradle dashboard/build.gradle
 
 RUN chmod +x gradlew && ./gradlew :api:dependencies --no-daemon || true
 
@@ -15,7 +17,7 @@ COPY api/src api/src
 
 RUN ./gradlew :api:bootJar --no-daemon -x test
 
-FROM eclipse-temurin:21-jre-alpine@sha256:ad0cdd9782db550ca7dde6939a16fd850d04e683d37d3cff79d84a5848ba6a5a
+FROM eclipse-temurin:25-jre-alpine@sha256:69c2a26e9894016e274c880fa542956d005b3755f84db765145185e87405bd89
 
 RUN addgroup -S app && adduser -S app -G app
 

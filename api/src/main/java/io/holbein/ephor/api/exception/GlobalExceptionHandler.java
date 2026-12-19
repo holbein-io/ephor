@@ -1,6 +1,6 @@
 package io.holbein.ephor.api.exception;
 
-import com.fasterxml.jackson.databind.PropertyNamingStrategies;
+import tools.jackson.databind.PropertyNamingStrategies;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
@@ -81,7 +81,7 @@ public class GlobalExceptionHandler {
 
         List<ProblemDetail.FieldError> fieldErrors = ex.getBindingResult().getFieldErrors().stream()
                 .map(error -> ProblemDetail.FieldError.builder()
-                        .field(SNAKE_CASE.translate(error.getField()))
+                        .field(SNAKE_CASE.nameForField(null, null, error.getField()))
                         .message(error.getDefaultMessage())
                         .rejectedValue(error.getRejectedValue())
                         .build())

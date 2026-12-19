@@ -27,7 +27,7 @@ You only need to sign once. All future contributions across Holbein repositories
 
 ### API (Java / Spring Boot)
 
-Prerequisites: JDK 21, a running PostgreSQL instance.
+Prerequisites: JDK 25, a running PostgreSQL instance.
 
 ```bash
 docker compose up postgres -d

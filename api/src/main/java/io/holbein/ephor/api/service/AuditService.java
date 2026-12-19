@@ -1,6 +1,6 @@
 package io.holbein.ephor.api.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import io.holbein.ephor.api.auth.UserContextHolder;
 import io.holbein.ephor.api.entity.AuditLog;
 import io.holbein.ephor.api.model.enums.AuditAction;
