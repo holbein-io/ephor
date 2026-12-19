@@ -52,7 +52,8 @@ hidden behind flags; the git history keeps them.
 | Remediation, SLAs, remediation comments | Shrink | A decision, an external issue reference, and "verified gone by scan" |
 | Escalations, My Items | Delete | A hand-off workflow with one triager |
 | Licenses, SBOM explorer, SBOM diff, top packages | Delete | No decision ever came from them |
-| Package search, Unreported CVEs | Decide by data | See below |
+| Package search, Unreported CVEs, package index | Delete | Not used |
+| SBOM ingestion and storage | Keep, reduced | Audits ask for SBOMs; direct download only, with retention |
 
 ### Remediation
 
@@ -70,15 +71,14 @@ next scan.
   decision changes.
 - The export is done by a dedicated Jira connector, see ADR-011.
 
-### Package search and Unreported CVEs
+### SBOMs
 
-Both are decided by usage data, not by opinion:
+Unreported CVEs (ADR-007) is not used and is removed, together with the package search
+and the package index (`sbom_packages`) that only they need.
 
-- If Unreported CVEs (ADR-007) has never led to an action, it is removed, and the SBOM
-  pipeline (ADR-002, ADR-003) goes with it.
-- If the SBOM pipeline stays, it gets retention first (latest SBOM per image, dropped some
-  days after the image stops running), and package search is rebuilt as a search scoped to
-  live workloads, grouped by namespace and workload.
+SBOM ingestion and storage stay. Security audits ask for the SBOM of an image, so it is
+offered as a direct download from the vulnerability detail. Storage gets retention: the
+latest SBOM per image, dropped some days after the image stops running.
 
 ## Release plan
 
@@ -94,9 +94,8 @@ Order of work within 1.0.0:
    diff, top packages, SLAs.
 3. **Policies** (ADR-010: rules and snooze), and the removal of bulk plans.
 4. **Export** of triage decisions and remediations, and the remediation shrink.
-5. **Package search and Unreported CVEs**: the usage check is done before the release,
-   and the outcome (removal of the SBOM pipeline, or retention plus a rebuilt search)
-   ships in it.
+5. **SBOMs**: removal of Unreported CVEs, package search and the package index;
+   retention for stored SBOMs.
 
 After 1.0.0, additive only: the change feed and inbox, grouping by fix, and AI drafts
 (ADR-010), the last measured against past triage decisions.
@@ -116,7 +115,7 @@ release-please is configured with `bump-minor-pre-major`, so the release needs a
 **Positive**
 - Roughly a third of the API services and three of seven dashboard pages go. Every removed
   endpoint is one that needs no authentication work and no ephor-tui counterpart.
-- SBOM storage and its slow queries either disappear or become bounded.
+- The slow SBOM queries disappear with the package index, and SBOM storage is bounded.
 - The regulatory record lives where ITSEC needs it.
 
 **Negative / risks**
