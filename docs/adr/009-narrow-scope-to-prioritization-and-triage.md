@@ -12,7 +12,7 @@ Accepted
 
 Ephor has run in production for most of a year. A review of how it is actually used:
 
-- **One triager.** The security champion does the triage. Around three ITSEC colleagues
+- **One triager.** The security champion does the triage. Around ITSEC colleagues
   read the dashboard, and workload owners are contacted outside Ephor when a finding needs
   fixing.
 - **Prioritization delivers.** The P0-P2 findings (ADR-004, ADR-008) are a handful, and they
@@ -68,8 +68,7 @@ next scan.
 - Remediations go to a second, separate Jira system.
 - The export is repeatable without creating duplicates and updates the issue when a
   decision changes.
-- Whether Ephor supports Jira directly or gets a generic webhook sink that Jira is one
-  target of is not decided. It gets its own ADR.
+- The export is done by a dedicated Jira connector, see ADR-011.
 
 ### Package search and Unreported CVEs
 
