@@ -1,4 +1,11 @@
 spring:
+  application:
+    name: ephor-api
+
+  threads:
+    virtual:
+      enabled: true
+
   datasource:
     url:
     username:

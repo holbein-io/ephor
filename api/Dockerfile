@@ -28,6 +28,9 @@ COPY --from=build /workspace/api/build/libs/*.jar app.jar
 RUN chown -R app:app /app
 USER app
 
+# Compact object headers shrink the heap; the heap limit follows the container's memory.
+ENV JAVA_TOOL_OPTIONS="-XX:+UseCompactObjectHeaders -XX:MaxRAMPercentage=75"
+
 EXPOSE 8080
 
 ENTRYPOINT ["java", "-jar", "app.jar"]
