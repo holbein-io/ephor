@@ -11,8 +11,6 @@ spec:
       {{- include "ephor.dashboard.selectorLabels" . | nindent 6 }}
   template:
     metadata:
-      annotations:
-        checksum/config: {{ include (print $.Template.BasePath "/dashboard/configmap.yaml") . | sha256sum }}
       labels:
         {{- include "ephor.dashboard.selectorLabels" . | nindent 8 }}
     spec:
@@ -29,10 +27,9 @@ spec:
             - name: http
               containerPort: 8080
               protocol: TCP
-          volumeMounts:
-            - name: nginx-config
-              mountPath: /etc/nginx/conf.d/default.conf
-              subPath: default.conf
+          env:
+            - name: API_URL
+              value: http://{{ include "ephor.api.fullname" . }}:{{ .Values.api.service.port }}
           readinessProbe:
             httpGet:
               path: /
@@ -42,7 +39,3 @@ spec:
             failureThreshold: 3
           resources:
             {{- toYaml .Values.dashboard.resources | nindent 12 }}
-      volumes:
-        - name: nginx-config
-          configMap:
-            name: {{ include "ephor.dashboard.fullname" . }}

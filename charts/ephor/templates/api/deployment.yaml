@@ -42,7 +42,7 @@ spec:
                 secretKeyRef:
                   name: {{ include "ephor.database.secretName" . }}
                   key: password
-            {{- if and (eq .Values.api.userDirectory.provider "keycloak") .Values.api.userDirectory.keycloak.clientSecret }}
+            {{- if and (eq .Values.api.userDirectory.provider "keycloak") (or .Values.api.userDirectory.keycloak.clientSecret .Values.api.userDirectory.keycloak.existingSecret) }}
             - name: EPHOR_USER_DIRECTORY_KEYCLOAK_CLIENT_SECRET
               {{- if .Values.api.userDirectory.keycloak.existingSecret }}
               valueFrom:
