@@ -7,7 +7,8 @@
     { "name": "ephor-admins", "path": "/ephor-admins" },
     { "name": "ephor-analysts", "path": "/ephor-analysts" },
     { "name": "ephor-leads", "path": "/ephor-leads" },
-    { "name": "ephor-viewers", "path": "/ephor-viewers" }
+    { "name": "ephor-viewers", "path": "/ephor-viewers" },
+    { "name": "ephor-scanners", "path": "/ephor-scanners" }
   ],
   "users": [
     {
@@ -57,6 +58,12 @@
       "clientRoles": {
         "realm-management": ["view-users", "query-users", "query-groups"]
       }
+    },
+    {
+      "username": "service-account-ephor-scanner",
+      "enabled": true,
+      "serviceAccountClientId": "ephor-scanner",
+      "groups": ["/ephor-scanners"]
     }
   ],
   "clientScopes": [
@@ -219,6 +226,42 @@
       "protocol": "openid-connect",
       "defaultClientScopes": ["openid", "email", "profile"],
       "fullScopeAllowed": true
+    },
+    {
+      "clientId": "ephor-scanner",
+      "name": "Ephor Scanner",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "ephor-scanner-secret",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "protocol": "openid-connect",
+      "defaultClientScopes": ["openid", "profile"],
+      "fullScopeAllowed": true,
+      "protocolMappers": [
+        {
+          "name": "audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.client.audience": "ephor-app",
+            "access.token.claim": "true"
+          }
+        },
+        {
+          "name": "groups",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-group-membership-mapper",
+          "consentRequired": false,
+          "config": {
+            "full.path": "false",
+            "access.token.claim": "true",
+            "claim.name": "groups"
+          }
+        }
+      ]
     }
   ]
 }

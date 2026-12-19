@@ -32,11 +32,12 @@ export type Permission =
   | 'VIEW_REMEDIATIONS'
   | 'MANAGE_REMEDIATIONS'
   | 'VIEW_ADMIN'
-  | 'MANAGE_ADMIN';
+  | 'MANAGE_ADMIN'
+  | 'INGEST_SCANS';
 
 export const authService = {
   /**
-   * Get current user info from OAuth2 proxy headers
+   * Get current user info
    */
   async getCurrentUser(): Promise<AuthResponse> {
     try {
@@ -47,7 +48,7 @@ export const authService = {
   },
 
   /**
-   * Get auth status (lighter endpoint, doesn't require auth)
+   * Get auth status
    */
   async getAuthStatus(): Promise<AuthResponse> {
     try {

@@ -34,8 +34,23 @@ api:
       periodSeconds: 5
       failureThreshold: 3
   auth:
-    # Enable dev user injection (bypasses oauth2-proxy, for development only)
+    # Inject a development user instead of validating tokens (development only)
     devEnabled: false
+    # The API validates an OIDC bearer token on every request (required unless devEnabled)
+    oidc:
+      # Example for Keycloak: https://keycloak.example.com/realms/ephor
+      # Example for Entra ID: https://login.microsoftonline.com/<tenant-id>/v2.0
+      issuerUri: ""
+      # The `aud` the tokens carry: the client id the dashboard logs in with
+      audience: ""
+      usernameClaim: preferred_username
+      # `groups` for Keycloak, `roles` for Entra app roles
+      rolesClaim: groups
+      # Claim values granting each role (viewer, analyst, lead, admin, scanner).
+      # A role left out is granted by its group name, e.g. ephor-admins.
+      roles: {}
+      #   admin: [Ephor.Admins]
+      #   scanner: [Ephor.Scanners]
     # IdP logout URL for proper session termination (optional)
     # Example for Keycloak: https://keycloak.example.com/realms/ephor/protocol/openid-connect/logout
     idpLogoutUrl: ""

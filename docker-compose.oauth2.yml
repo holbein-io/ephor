@@ -44,6 +44,10 @@ services:
     environment:
       AUTH_DEV_ENABLED: "false"
       AUTH_ENABLED: "true"
+      ## The browser reaches Keycloak on localhost, the API inside the compose network.
+      AUTH_OIDC_ISSUER_URI: "http://localhost:8180/realms/ephor"
+      AUTH_OIDC_JWK_SET_URI: "http://keycloak:8180/realms/ephor/protocol/openid-connect/certs"
+      AUTH_OIDC_AUDIENCE: "ephor-app"
       AUTH_IDP_LOGOUT_URL: "http://localhost:8180/realms/ephor/protocol/openid-connect/logout"
       EPHOR_USER_DIRECTORY_PROVIDER: "keycloak"
       EPHOR_USER_DIRECTORY_KEYCLOAK_SERVER_URL: "http://keycloak:8180"
@@ -88,9 +92,9 @@ services:
       - --cookie-secure=false
       - --email-domain=*
       - --redirect-url=http://localhost:4180/oauth2/callback
-      - --pass-user-headers=true
-      - --set-xauthrequest=true
-      - --pass-access-token=true
+      ## The API validates the ID token; refresh it before Keycloak's five minutes run out.
+      - --pass-authorization-header=true
+      - --cookie-refresh=1m
       - --skip-provider-button=true
       - --code-challenge-method=S256
       - --allowed-group=ephor-admins

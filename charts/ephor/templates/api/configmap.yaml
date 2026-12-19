@@ -10,6 +10,15 @@ data:
   LOGGING_STRUCTURED_FORMAT_CONSOLE: logstash
   AUTH_ENABLED: "true"
   AUTH_DEV_ENABLED: "{{ .Values.api.auth.devEnabled | default false }}"
+  {{- with .Values.api.auth.oidc }}
+  AUTH_OIDC_ISSUER_URI: {{ .issuerUri | quote }}
+  AUTH_OIDC_AUDIENCE: {{ .audience | quote }}
+  AUTH_OIDC_USERNAME_CLAIM: {{ .usernameClaim | quote }}
+  AUTH_OIDC_ROLES_CLAIM: {{ .rolesClaim | quote }}
+  {{- range $role, $values := .roles }}
+  AUTH_OIDC_ROLES_{{ $role | upper }}: {{ join "," $values | quote }}
+  {{- end }}
+  {{- end }}
   {{- if .Values.api.auth.idpLogoutUrl }}
   AUTH_IDP_LOGOUT_URL: {{ .Values.api.auth.idpLogoutUrl | quote }}
   {{- end }}
