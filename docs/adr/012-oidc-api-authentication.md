@@ -224,7 +224,7 @@ Three things follow for the API:
 - **Login in the dashboard itself** (authorization code with PKCE, no proxy). Fewer
   moving parts, but a larger frontend change. It can replace the proxy later without
   touching the API.
-- **The user directory providers** (Keycloak, GitHub, internal) used for assignment
+- **The user directory providers** (Keycloak, internal) used for assignment
   lookups. Whether they survive is part of ADR-009's open question on RBAC.
 - **Per-namespace or per-cluster authorization.**
 
@@ -238,6 +238,8 @@ Three things follow for the API:
 **Negative / risks**
 - Breaking for every installation: a deployment that relied on forwarded headers must
   configure an issuer and reconfigure its proxy. Part of 1.0.0.
+- GitHub login is gone. GitHub issues no token the API can validate, so the GitHub compose
+  setup and the GitHub user directory are removed.
 - Authentication on needs an identity provider. Installations without one can only run
   in development mode, which is not safe to expose.
 - The scanner needs a client registration and network access to the identity provider.

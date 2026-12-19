@@ -48,7 +48,7 @@ springdoc:
     enabled: false
     tags-sorter: alpha
 
-# User directory provider (none | internal | keycloak | github)
+# User directory provider (none | internal | keycloak)
 ephor:
   user-directory:
     provider: ${EPHOR_USER_DIRECTORY_PROVIDER:internal}
