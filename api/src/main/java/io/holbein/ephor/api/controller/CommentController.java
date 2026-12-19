@@ -21,7 +21,7 @@ import java.util.List;
 @RequestMapping("/comments")
 @RequiredArgsConstructor
 @Tag(name = "Comments", description = "Polymorphic comments for any entity")
-@RequireAuth
+@RequireAuth(permissions = {Permission.VIEW_VULNERABILITIES})
 public class CommentController {
 
     private final CommentService commentService;
@@ -43,6 +43,7 @@ public class CommentController {
     }
 
     @GetMapping("/escalations/{id}")
+    @RequireAuth(permissions = {Permission.VIEW_ESCALATIONS})
     public List<CommentResponse> getEscalationComments(@PathVariable long id) {
         return commentService.getComments(EntityType.ESCALATION, id).stream()
                 .map(CommentResponse::from)
@@ -59,6 +60,7 @@ public class CommentController {
     }
 
     @PutMapping("/{id}")
+    @RequireAuth(permissions = {Permission.MANAGE_VULNERABILITIES, Permission.MANAGE_ESCALATIONS})
     public CommentResponse updateComment(@PathVariable long id,
                                          @Valid @RequestBody CreateCommentRequest request) {
         Comment comment = commentService.updateComment(id, request.body());
@@ -66,6 +68,7 @@ public class CommentController {
     }
 
     @DeleteMapping("/{id}")
+    @RequireAuth(permissions = {Permission.MANAGE_VULNERABILITIES, Permission.MANAGE_ESCALATIONS})
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteComment(@PathVariable long id) {
         commentService.deleteComment(id);

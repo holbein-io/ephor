@@ -1,5 +1,7 @@
 package io.holbein.ephor.api.controller;
 
+import io.holbein.ephor.api.model.enums.Permission;
+import io.holbein.ephor.api.auth.RequireAuth;
 import io.holbein.ephor.api.dto.dashboard.DashboardMetricsResponse;
 import io.holbein.ephor.api.dto.dashboard.NamespaceComparisonResponse;
 import io.holbein.ephor.api.dto.dashboard.NamespacePriorityResponse;
@@ -19,6 +21,7 @@ import java.util.List;
 @RequestMapping("/dashboard")
 @RequiredArgsConstructor
 @Tag(name = "Dashboard", description = "Metrics and trend data")
+@RequireAuth(permissions = {Permission.VIEW_VULNERABILITIES})
 public class DashboardController {
 
     private final DashboardService dashboardService;

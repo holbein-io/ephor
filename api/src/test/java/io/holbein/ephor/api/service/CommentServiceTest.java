@@ -148,6 +148,6 @@ class CommentServiceTest extends BaseIntegrationTest {
     }
 
     private void setUser(String username, List<String> groups) {
-        UserContextHolder.setContext(new UserContext(username, username + "@test.com", groups, username, null));
+        UserContextHolder.setContext(new UserContext(username, username + "@test.com", groups, username));
     }
 }

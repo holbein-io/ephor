@@ -1,5 +1,7 @@
 package io.holbein.ephor.api.controller;
 
+import io.holbein.ephor.api.model.enums.Permission;
+import io.holbein.ephor.api.auth.RequireAuth;
 import io.holbein.ephor.api.dto.sbom.SbomCoverageResponse;
 import io.holbein.ephor.api.dto.sbom.SbomDiffResult;
 import io.holbein.ephor.api.dto.sbom.SbomHistoryEntry;
@@ -37,6 +39,7 @@ import java.util.UUID;
 @RequestMapping("/sbom")
 @RequiredArgsConstructor
 @Tag(name = "SBOM", description = "SBOM ingestion, retrieval, and history")
+@RequireAuth(permissions = {Permission.VIEW_VULNERABILITIES})
 public class SbomController {
 
     private static final String CYCLONEDX_MEDIA_TYPE = "application/vnd.cyclonedx+json";
@@ -46,6 +49,7 @@ public class SbomController {
     private final SbomQueryService sbomQueryService;
 
     @PostMapping(value = "/ingest", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @RequireAuth(permissions = {Permission.INGEST_SCANS})
     public ResponseEntity<SbomIngestResponse> ingest(@Valid @RequestBody SbomIngestRequest request) {
         log.info("Received SBOM ingest request for image: {}", request.getImageReference());
 

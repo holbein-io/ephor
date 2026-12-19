@@ -1,5 +1,7 @@
 package io.holbein.ephor.api.controller;
 
+import io.holbein.ephor.api.model.enums.Permission;
+import io.holbein.ephor.api.auth.RequireAuth;
 import io.holbein.ephor.api.dto.ScanIngestRequest;
 import io.holbein.ephor.api.dto.ScanIngestResponse;
 import io.holbein.ephor.api.service.ScanIngestionService;
@@ -19,6 +21,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/scans")
 @RequiredArgsConstructor
 @Tag(name = "Scan Ingestion", description = "Scanner data ingest endpoint")
+@RequireAuth(permissions = {Permission.INGEST_SCANS})
 public class ScanIngestController {
 
     private final ScanIngestionService scanIngestionService;

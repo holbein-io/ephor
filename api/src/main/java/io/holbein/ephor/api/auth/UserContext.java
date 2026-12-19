@@ -2,21 +2,11 @@ package io.holbein.ephor.api.auth;
 
 import java.util.List;
 
-/**
- * Represents the authenticated user context extracted from OAuth2-proxy headers.
- *
- * OAuth2-proxy passes user information via X-Forwarded-* headers:
- * - X-Forwarded-User: username
- * - X-Forwarded-Email: email address
- * - X-Forwarded-Groups: comma-separated group list
- * - X-Forwarded-Preferred-Username: display name
- */
 public record UserContext(
         String username,
         String email,
         List<String> groups,
-        String displayName,
-        String accessToken
+        String displayName
 ) {
     /**
      * Returns the display name if available, otherwise falls back to username.

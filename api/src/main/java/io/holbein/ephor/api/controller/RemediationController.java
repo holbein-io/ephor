@@ -1,5 +1,7 @@
 package io.holbein.ephor.api.controller;
 
+import io.holbein.ephor.api.model.enums.Permission;
+import io.holbein.ephor.api.auth.RequireAuth;
 import io.holbein.ephor.api.dto.remediation.*;
 import io.holbein.ephor.api.model.enums.RemediationPriority;
 import io.holbein.ephor.api.service.RemediationService;
@@ -16,6 +18,7 @@ import java.util.List;
 @RequestMapping("/remediations")
 @RequiredArgsConstructor
 @Tag(name = "Remediations", description = "Remediation lifecycle and comments")
+@RequireAuth(permissions = {Permission.VIEW_REMEDIATIONS})
 public class RemediationController {
 
     private final RemediationService remediationService;
@@ -43,17 +46,20 @@ public class RemediationController {
     }
 
     @PostMapping
+    @RequireAuth(permissions = {Permission.MANAGE_REMEDIATIONS})
     public RemediationResponse createRemediation(@Valid @RequestBody CreateRemediationRequest request) {
         return remediationService.createRemediation(request);
     }
 
     @PatchMapping("/{id}")
+    @RequireAuth(permissions = {Permission.MANAGE_REMEDIATIONS})
     public RemediationResponse updateRemediation(@PathVariable Long id,
                                                   @Valid @RequestBody UpdateRemediationRequest request) {
         return remediationService.updateRemediation(id, request);
     }
 
     @PatchMapping("/{id}/status")
+    @RequireAuth(permissions = {Permission.MANAGE_REMEDIATIONS})
     public RemediationResponse changeRemediationStatus(@PathVariable Long id,
                                                         @Valid @RequestBody ChangeRemediationStatusRequest request) {
         return remediationService.changeRemediationStatus(id, request);
@@ -65,6 +71,7 @@ public class RemediationController {
     }
 
     @PostMapping("/{id}/comments")
+    @RequireAuth(permissions = {Permission.MANAGE_REMEDIATIONS})
     public RemediationCommentResponse addComment(@PathVariable Long id,
                                                   @Valid @RequestBody AddRemediationCommentRequest request) {
         return remediationService.addComment(id, request);

@@ -1,5 +1,7 @@
 package io.holbein.ephor.api.controller;
 
+import io.holbein.ephor.api.model.enums.Permission;
+import io.holbein.ephor.api.auth.RequireAuth;
 import io.holbein.ephor.api.dto.escalation.CreateEscalationRequest;
 import io.holbein.ephor.api.dto.escalation.EscalationResponse;
 import io.holbein.ephor.api.dto.escalation.UpdateEscalationRequest;
@@ -18,6 +20,7 @@ import java.util.List;
 @RequestMapping("/escalations")
 @RequiredArgsConstructor
 @Tag(name = "Escalations", description = "Vulnerability escalation tracking")
+@RequireAuth(permissions = {Permission.VIEW_ESCALATIONS})
 public class EscalationsController {
 
     private final EscalationsService escalationsService;
@@ -28,12 +31,14 @@ public class EscalationsController {
     }
 
     @PostMapping
+    @RequireAuth(permissions = {Permission.MANAGE_ESCALATIONS})
     @ResponseStatus(HttpStatus.CREATED)
     public EscalationResponse createEscalation(@Valid @RequestBody CreateEscalationRequest request) {
         return escalationsService.createEscalation(request);
     }
 
     @PatchMapping("/{id}")
+    @RequireAuth(permissions = {Permission.MANAGE_ESCALATIONS})
     public EscalationResponse updateEscalation(@PathVariable Long id,
                                                @Valid @RequestBody UpdateEscalationRequest request) {
         return escalationsService.updateEscalation(id, request);

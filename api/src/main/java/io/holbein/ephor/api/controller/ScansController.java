@@ -1,5 +1,7 @@
 package io.holbein.ephor.api.controller;
 
+import io.holbein.ephor.api.model.enums.Permission;
+import io.holbein.ephor.api.auth.RequireAuth;
 import io.holbein.ephor.api.dto.scan.ScanResponse;
 import io.holbein.ephor.api.service.ScansService;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -15,6 +17,7 @@ import java.util.List;
 @RequestMapping("/scans")
 @RequiredArgsConstructor
 @Tag(name = "Scans", description = "Scan history")
+@RequireAuth(permissions = {Permission.VIEW_VULNERABILITIES})
 public class ScansController {
 
     private final ScansService scansService;

@@ -13,7 +13,9 @@ spring:
     enabled: true
 
 auth:
-  enabled: false
+  oidc:
+    issuer-uri: https://issuer.test
+    audience: ephor-test
 
 logging:
   level:

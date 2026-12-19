@@ -66,16 +66,30 @@ ephor:
   prioritization:
     epss-missing: ${EPHOR_PRIORITIZATION_EPSS_MISSING:treat-as-zero}
 
-# Authentication configuration (oauth2-proxy)
+# Authentication (ADR-012). The API validates an OIDC bearer token on every request.
 auth:
   enabled: true
   login-url: /oauth2/start
   logout-url: /oauth2/sign_out
   provider: oauth2-proxy
-  # Development mode - set to true to bypass oauth2-proxy
+  oidc:
+    issuer-uri:
+    audience:
+    jwk-set-uri:
+    username-claim: preferred_username
+    # The claim holding group or role values, e.g. `groups` (Keycloak) or `roles` (Entra app roles).
+    roles-claim: groups
+    # Claim values granting each role; a role left out is granted by its group name
+    # (ephor-viewers, ephor-analysts, ephor-leads, ephor-admins, ephor-scanners).
+    # roles:
+    #   admin: Ephor.Admins
+    #   scanner: Ephor.Scanners
+  # Injects a development user instead of validating tokens. Local development only.
   dev:
     enabled: false
     username: dev-user
     email: dev@localhost
     groups: ephor-admins,developers,security-team
     display-name: Development User
+
+spring.autoconfigure.exclude: org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration

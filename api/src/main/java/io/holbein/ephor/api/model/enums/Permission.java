@@ -10,5 +10,6 @@ public enum Permission {
     VIEW_REMEDIATIONS,
     MANAGE_REMEDIATIONS,
     VIEW_ADMIN,
-    MANAGE_ADMIN
+    MANAGE_ADMIN,
+    INGEST_SCANS
 }

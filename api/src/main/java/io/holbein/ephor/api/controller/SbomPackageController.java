@@ -1,5 +1,7 @@
 package io.holbein.ephor.api.controller;
 
+import io.holbein.ephor.api.model.enums.Permission;
+import io.holbein.ephor.api.auth.RequireAuth;
 import io.holbein.ephor.api.dto.sbom.PackageSearchResult;
 import io.holbein.ephor.api.dto.sbom.SbomPackageResponses;
 import io.holbein.ephor.api.service.SbomQueryService;
@@ -18,6 +20,7 @@ import java.util.List;
 @RequestMapping("/sbom/packages")
 @RequiredArgsConstructor
 @Tag(name = "SBOM Packages", description = "Cross-fleet package search")
+@RequireAuth(permissions = {Permission.VIEW_VULNERABILITIES})
 public class SbomPackageController {
 
     private final SbomQueryService sbomQueryService;

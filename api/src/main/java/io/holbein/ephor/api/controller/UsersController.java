@@ -29,6 +29,7 @@ import java.util.List;
 @RequestMapping("/users")
 @RequiredArgsConstructor
 @Tag(name = "Users", description = "User directory and management")
+@RequireAuth(permissions = {Permission.VIEW_VULNERABILITIES})
 public class UsersController {
 
     private final KnownUserRepository knownUserRepository;
@@ -60,7 +61,6 @@ public class UsersController {
     }
 
     @GetMapping("/search")
-    @RequireAuth
     public ResponseEntity<List<KnownUser>> searchUsers(
             @RequestParam(name = "q", defaultValue = "") String query,
             @RequestParam(defaultValue = "10") int limit) {
@@ -68,7 +68,6 @@ public class UsersController {
     }
 
     @GetMapping("/me/items")
-    @RequireAuth
     @Transactional(readOnly = true)
     public ResponseEntity<MyItemsResponse> getMyItems() {
         String username = UserContextHolder.getUsername("anonymous");

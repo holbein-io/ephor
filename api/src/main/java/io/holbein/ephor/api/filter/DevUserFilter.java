@@ -21,23 +21,12 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Development-only filter that injects a mock user when oauth2-proxy is not available.
- *
- * Activated when: auth.dev.enabled=true
- *
- * This allows local development without running oauth2-proxy.
- * NEVER enable this in production!
- *
- * Configuration (application.properties or application-dev.properties):
- *   auth.dev.enabled=true
- *   auth.dev.username=dev-user
- *   auth.dev.email=dev@localhost
- *   auth.dev.groups=developers,security-team
- *   auth.dev.display-name=Development User
+ * Injects a mock user so the API runs without an identity provider.
+ * Activated by auth.dev.enabled=true. Never enable this in production.
  */
 @Component
 @ConditionalOnProperty(name = "auth.dev.enabled", havingValue = "true")
-@Order(Ordered.HIGHEST_PRECEDENCE + 11) // Run after OAuth2ProxyAuthFilter
+@Order(Ordered.HIGHEST_PRECEDENCE + 11)
 public class DevUserFilter extends OncePerRequestFilter {
 
     private static final Logger log = LoggerFactory.getLogger(DevUserFilter.class);
@@ -56,7 +45,7 @@ public class DevUserFilter extends OncePerRequestFilter {
                 .filter(s -> !s.isEmpty())
                 .toList();
 
-        this.devUser = new UserContext(username, email, groupList, displayName, null);
+        this.devUser = new UserContext(username, email, groupList, displayName);
 
         log.warn("========================================");
         log.warn("DEV USER MODE ENABLED - DO NOT USE IN PRODUCTION!");
@@ -69,24 +58,13 @@ public class DevUserFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
-        // Only inject if no user was set by OAuth2ProxyAuthFilter
-        if (!UserContextHolder.isAuthenticated()) {
-            UserContextHolder.setContext(devUser);
-            MDC.put(MDC_USER_KEY, devUser.username());
-
-            if (log.isDebugEnabled()) {
-                log.debug("Injected dev user: {}", devUser.username());
-            }
-        }
-
+        UserContextHolder.setContext(devUser);
+        MDC.put(MDC_USER_KEY, devUser.username());
         try {
             filterChain.doFilter(request, response);
         } finally {
-            // Only clear if we set it
-            if (UserContextHolder.getContext().map(u -> u == devUser).orElse(false)) {
-                UserContextHolder.clearContext();
-                MDC.remove(MDC_USER_KEY);
-            }
+            UserContextHolder.clearContext();
+            MDC.remove(MDC_USER_KEY);
         }
     }
 }

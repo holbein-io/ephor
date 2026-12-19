@@ -1,5 +1,7 @@
 package io.holbein.ephor.api.controller;
 
+import io.holbein.ephor.api.model.enums.Permission;
+import io.holbein.ephor.api.auth.RequireAuth;
 import io.holbein.ephor.api.dto.triage.bulkplan.BulkPlanResponse;
 import io.holbein.ephor.api.dto.triage.bulkplan.CreateBulkPlanRequest;
 import io.holbein.ephor.api.dto.triage.bulkplan.ExecuteBulkPlanRequest;
@@ -31,6 +33,7 @@ import java.util.List;
 @RequestMapping("/triage")
 @RequiredArgsConstructor
 @Tag(name = "Triage", description = "Sessions, preparations, decisions, bulk plans")
+@RequireAuth(permissions = {Permission.VIEW_TRIAGE})
 public class TriageController {
 
     private final TriageService triageService;
@@ -41,6 +44,7 @@ public class TriageController {
     }
 
     @PostMapping("/sessions")
+    @RequireAuth(permissions = {Permission.MANAGE_TRIAGE})
     public SessionResponse createTriageSession(@Valid @RequestBody CreateSessionRequest request) {
         return triageService.createTriageSession(request);
     }
@@ -51,17 +55,20 @@ public class TriageController {
     }
 
     @PatchMapping("/sessions/{id}")
+    @RequireAuth(permissions = {Permission.MANAGE_TRIAGE})
     public SessionResponse updateTriageSession(@PathVariable long id,
                                                @Valid @RequestBody UpdateSessionRequest request) {
         return triageService.updateTriageSession(id, request);
     }
 
     @DeleteMapping("/sessions/{id}")
+    @RequireAuth(permissions = {Permission.MANAGE_TRIAGE})
     public DeleteResponse deleteTriageSession(@PathVariable long id) {
         return triageService.deleteTriageSession(id);
     }
 
     @PatchMapping("/sessions/{id}/status")
+    @RequireAuth(permissions = {Permission.MANAGE_TRIAGE})
     public SessionResponse changeSessionStatus(@PathVariable long id,
                                                @Valid @RequestBody ChangeSessionStatusRequest request) {
         return triageService.changeSessionStatus(id, request);
@@ -74,17 +81,20 @@ public class TriageController {
     }
 
     @PostMapping("/preparations")
+    @RequireAuth(permissions = {Permission.MANAGE_TRIAGE})
     public PreparationResponse createPreparation(@Valid @RequestBody AddPreparationRequest request) {
         return triageService.createPreparation(request);
     }
 
     @PatchMapping("/preparations/{preparationId}")
+    @RequireAuth(permissions = {Permission.MANAGE_TRIAGE})
     public PreparationResponse updatePreparation(@PathVariable long preparationId,
                                                  @Valid @RequestBody UpdatePreparationRequest request) {
         return triageService.updatePreparation(preparationId, request);
     }
 
     @DeleteMapping("/preparations/{preparationId}")
+    @RequireAuth(permissions = {Permission.MANAGE_TRIAGE})
     public DeleteResponse deletePreparation(@PathVariable long preparationId) {
         return triageService.deletePreparation(preparationId);
     }
@@ -98,6 +108,7 @@ public class TriageController {
     }
 
     @PostMapping("/decisions")
+    @RequireAuth(permissions = {Permission.MANAGE_TRIAGE})
     public DecisionResponse createDecision(@Valid @RequestBody CreateDecisionRequest request) {
         return triageService.createDecision(request);
     }
@@ -108,6 +119,7 @@ public class TriageController {
     }
 
     @PostMapping("/bulk-plans")
+    @RequireAuth(permissions = {Permission.MANAGE_TRIAGE})
     public BulkPlanResponse createBulkPlan(@Valid @RequestBody CreateBulkPlanRequest request) {
         return triageService.createBulkPlan(request);
     }
@@ -119,12 +131,14 @@ public class TriageController {
     }
 
     @PostMapping("/bulk-plans/{planId}/execute")
+    @RequireAuth(permissions = {Permission.MANAGE_TRIAGE})
     public ExecuteBulkPlanResponse executeBulkPlan(@PathVariable long planId,
                                                    @Valid @RequestBody ExecuteBulkPlanRequest request) {
         return triageService.executeBulkPlan(planId, request);
     }
 
     @PatchMapping("/bulk-plans/{planId}")
+    @RequireAuth(permissions = {Permission.MANAGE_TRIAGE})
     public BulkPlanResponse cancelBulkPlan(@PathVariable long planId) {
         return triageService.cancelBulkPlan(planId);
     }
@@ -135,6 +149,7 @@ public class TriageController {
     }
 
     @DeleteMapping("/bulk-plans/{planId}")
+    @RequireAuth(permissions = {Permission.MANAGE_TRIAGE})
     public DeleteResponse deleteBulkPlan(@PathVariable long planId) {
         return triageService.deleteBulkPlan(planId);
     }

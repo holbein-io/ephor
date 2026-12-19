@@ -1,5 +1,7 @@
 package io.holbein.ephor.api.controller;
 
+import io.holbein.ephor.api.model.enums.Permission;
+import io.holbein.ephor.api.auth.RequireAuth;
 import io.holbein.ephor.api.dto.*;
 import io.holbein.ephor.api.dto.vulnerability.*;
 import io.holbein.ephor.api.entity.Comment;
@@ -22,6 +24,7 @@ import java.util.Map;
 @RequestMapping("/vulnerabilities")
 @RequiredArgsConstructor
 @Tag(name = "Vulnerabilities", description = "CVE browsing, status changes, comments")
+@RequireAuth(permissions = {Permission.VIEW_VULNERABILITIES})
 public class VulnerabilitiesController {
 
     private final VulnerabilitiesService vulnerabilitiesService;
@@ -38,6 +41,7 @@ public class VulnerabilitiesController {
     }
 
     @PatchMapping("/{id}/status")
+    @RequireAuth(permissions = {Permission.MANAGE_VULNERABILITIES})
     public Map<String, String> updateStatus(
             @PathVariable long id,
             @Valid @RequestBody UpdateStatusRequest request) {
@@ -54,6 +58,7 @@ public class VulnerabilitiesController {
     }
 
     @PostMapping("/{id}/comments")
+    @RequireAuth(permissions = {Permission.MANAGE_VULNERABILITIES})
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> addComment(
             @PathVariable long id,
@@ -72,6 +77,7 @@ public class VulnerabilitiesController {
     }
 
     @DeleteMapping("/{vulnerabilityId}/comments/{commentId}")
+    @RequireAuth(permissions = {Permission.MANAGE_VULNERABILITIES})
     public Map<String, String> deleteComment(
             @PathVariable long vulnerabilityId,
             @PathVariable long commentId) {
@@ -92,6 +98,7 @@ public class VulnerabilitiesController {
     }
 
     @PostMapping("/auto-resolve")
+    @RequireAuth(permissions = {Permission.MANAGE_VULNERABILITIES})
     public AutoResolveResponse autoResolve(@RequestBody(required = false) AutoResolveRequest request) {
         if (request == null) {
             request = new AutoResolveRequest();
@@ -102,6 +109,7 @@ public class VulnerabilitiesController {
     }
 
     @PostMapping("/{id}/reopen")
+    @RequireAuth(permissions = {Permission.MANAGE_VULNERABILITIES})
     public Map<String, String> reopenVulnerability(@PathVariable long id) {
         boolean success = vulnerabilitiesService.reopenAutoResolvedVulnerability(id);
         if (!success) {
