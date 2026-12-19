@@ -23,7 +23,7 @@ public class OidcProperties {
     private String jwkSetUri;
     private String audience;
     private String usernameClaim = "preferred_username";
-    private String rolesClaim = "groups";
+    private String groupsClaim = "groups";
     // Claim values that grant a role. A role without an entry is granted by its own group name.
     private Map<Role, List<String>> roles = new EnumMap<>(Role.class);
 

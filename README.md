@@ -140,7 +140,7 @@ All runtime configuration follows the 12-factor methodology and is managed throu
 | `SPRING_DATASOURCE_PASSWORD` | Database password | `ephor` |
 | `AUTH_OIDC_ISSUER_URI` | Issuer URL of the OIDC provider whose tokens the API accepts | _(required)_ |
 | `AUTH_OIDC_AUDIENCE` | Audience the tokens must carry | _(required)_ |
-| `AUTH_OIDC_ROLES_CLAIM` | Token claim holding group or role values | `groups` |
+| `AUTH_OIDC_GROUPS_CLAIM` | Token claim holding group or role values | `groups` |
 | `AUTH_OIDC_ROLES_<ROLE>` | Claim values granting a role (`VIEWER`, `ANALYST`, `LEAD`, `ADMIN`, `SCANNER`) | the role's group name, e.g. `ephor-admins` |
 | `AUTH_DEV_ENABLED` | Inject a development user instead of validating tokens | `false` |
 | `LOGGING_STRUCTURED_FORMAT_CONSOLE` | Structured log format (`ecs`, `logstash`, or blank) | _(none)_ |

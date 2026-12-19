@@ -62,7 +62,7 @@ public class JwtUserContextFilter extends OncePerRequestFilter {
                 .filter(value -> value != null && !value.isBlank())
                 .findFirst()
                 .orElseThrow();
-        List<String> claimValues = Optional.ofNullable(jwt.getClaimAsStringList(oidc.getRolesClaim())).orElse(List.of());
+        List<String> claimValues = Optional.ofNullable(jwt.getClaimAsStringList(oidc.getGroupsClaim())).orElse(List.of());
         return new UserContext(username, jwt.getClaimAsString("email"), oidc.groupsFor(claimValues), username);
     }
 

@@ -14,7 +14,7 @@ data:
   AUTH_OIDC_ISSUER_URI: {{ .issuerUri | quote }}
   AUTH_OIDC_AUDIENCE: {{ .audience | quote }}
   AUTH_OIDC_USERNAME_CLAIM: {{ .usernameClaim | quote }}
-  AUTH_OIDC_ROLES_CLAIM: {{ .rolesClaim | quote }}
+  AUTH_OIDC_GROUPS_CLAIM: {{ .groupsClaim | quote }}
   {{- range $role, $values := .roles }}
   AUTH_OIDC_ROLES_{{ $role | upper }}: {{ join "," $values | quote }}
   {{- end }}

@@ -45,7 +45,7 @@ api:
       audience: ""
       usernameClaim: preferred_username
       # `groups` for Keycloak, `roles` for Entra app roles
-      rolesClaim: groups
+      groupsClaim: groups
       # Claim values granting each role (viewer, analyst, lead, admin, scanner).
       # A role left out is granted by its group name, e.g. ephor-admins.
       roles: {}

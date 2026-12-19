@@ -85,7 +85,7 @@ auth:
     jwk-set-uri:
     username-claim: preferred_username
     # The claim holding group or role values, e.g. `groups` (Keycloak) or `roles` (Entra app roles).
-    roles-claim: groups
+    groups-claim: groups
     # Claim values granting each role; a role left out is granted by its group name
     # (ephor-viewers, ephor-analysts, ephor-leads, ephor-admins, ephor-scanners).
     # roles:
