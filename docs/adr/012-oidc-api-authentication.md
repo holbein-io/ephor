@@ -67,6 +67,27 @@ validates itself.
 There are no Ephor-issued tokens. One validation path serves all three clients, and
 credentials are issued, rotated and revoked by the identity provider.
 
+### Client authentication to the provider
+
+How a client proves itself to the identity provider when it fetches a token is separate
+from how the API validates that token. The API holds no credential and is not affected.
+
+The scanner supports two methods for client credentials:
+
+- **Client secret.**
+- **Certificate** (`private_key_jwt`): the scanner signs a short-lived assertion with the
+  certificate's private key, and the provider checks it against the uploaded public
+  certificate. No shared secret exists. This is standard OIDC, so it is not specific to
+  Entra; Keycloak calls it "Signed JWT".
+  Checked against Entra: the token is the same as with a secret (issuer, audience,
+  `roles`), so the API cannot and need not tell the two apart.
+
+The assertion's audience is the provider's token endpoint. It is configurable, for
+installations that reach the provider through a gateway under a different URL.
+
+oauth2-proxy authenticates with a client secret when it completes the browser login.
+Whether it can use a certificate instead is not checked.
+
 ### Development mode
 
 `AUTH_DEV_ENABLED` keeps injecting a development user, so `docker compose up` works
@@ -191,8 +212,8 @@ Three things follow for the API:
    permissions on every controller, `INGEST_SCANS`, removal of the header filter.
 2. **Compose and Helm**: issuer and audience settings, oauth2-proxy forwarding and
    refreshing the bearer token, Keycloak realm with the scanner client and its group.
-3. **Scanner** (ephor-scanner): fetch a client credentials token and send it; drop
-   `EPHOR_AUTH_HEADER` / `EPHOR_AUTH_VALUE`.
+3. **Scanner** (ephor-scanner): fetch a client credentials token, with a client secret
+   or a certificate, and send it; drop `EPHOR_AUTH_HEADER` / `EPHOR_AUTH_VALUE`.
 4. **ephor-tui**: document token retrieval for Entra and Keycloak.
 5. **Documentation**: setup for Entra ID and Keycloak, and the upgrade note.
 6. **Deployment**: Entra app registrations, then the Route for the scanner. The Route
