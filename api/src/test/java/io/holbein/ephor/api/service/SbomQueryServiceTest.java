@@ -122,34 +122,6 @@ class SbomQueryServiceTest extends BaseIntegrationTest {
     }
 
     @Test
-    void diff_detectsAddedRemovedAndChangedPackages() {
-        SbomIngestResponse v1 = ingestCycloneDx("nginx:1.25", List.of(
-                Map.of("name", "openssl", "version", "3.0.11"),
-                Map.of("name", "zlib", "version", "1.2.13"),
-                Map.of("name", "curl", "version", "8.4.0")
-        ));
-
-        SbomIngestResponse v2 = ingestCycloneDx("nginx:1.25", List.of(
-                Map.of("name", "openssl", "version", "3.0.12"),
-                Map.of("name", "zlib", "version", "1.2.13"),
-                Map.of("name", "libssl", "version", "3.0.12")
-        ));
-
-        SbomDiffResult diff = sbomQueryService.diff(v1.getId(), v2.getId());
-
-        assertThat(diff.getImageReference()).isEqualTo("nginx:1.25");
-        assertThat(diff.getAdded()).hasSize(1);
-        assertThat(diff.getAdded().get(0).getName()).isEqualTo("libssl");
-        assertThat(diff.getRemoved()).hasSize(1);
-        assertThat(diff.getRemoved().get(0).getName()).isEqualTo("curl");
-        assertThat(diff.getChanged()).hasSize(1);
-        assertThat(diff.getChanged().get(0).getName()).isEqualTo("openssl");
-        assertThat(diff.getChanged().get(0).getOldVersion()).isEqualTo("3.0.11");
-        assertThat(diff.getChanged().get(0).getNewVersion()).isEqualTo("3.0.12");
-        assertThat(diff.getUnchangedCount()).isEqualTo(1);
-    }
-
-    @Test
     void findUnreportedCves_flagsRunningImageWhereScannerDidNotReportKnownCve() {
         // The scanner found the CVE on nginx, scanned redis clean, yet redis ships the same openssl.
         ingestScannedImage("nginx", "1.25", List.of(knownCve("CVE-2025-0001", "openssl", "3.0.11", SeverityLevel.CRITICAL)));
@@ -256,23 +228,6 @@ class SbomQueryServiceTest extends BaseIntegrationTest {
         vuln.setScannerType("trivy");
         vuln.setTitle(cveId + " in " + packageName);
         return vuln;
-    }
-
-    @Test
-    void getLicenseDistribution_countsDistinctPackagesNotOccurrences() {
-        // The same package (openssl 3.0.11, MIT) appears in three different images.
-        ingestLicensed("nginx:1.25", List.of(licensedComponent("openssl", "3.0.11", "pkg:deb/openssl@3.0.11", "MIT")));
-        ingestLicensed("redis:7.2", List.of(licensedComponent("openssl", "3.0.11", "pkg:deb/openssl@3.0.11", "MIT")));
-        ingestLicensed("postgres:16", List.of(licensedComponent("openssl", "3.0.11", "pkg:deb/openssl@3.0.11", "MIT")));
-
-        SbomPackageResponses.LicenseDistribution mit = sbomQueryService.getLicenseDistribution().stream()
-                .filter(d -> "MIT".equals(d.getLicense()))
-                .findFirst()
-                .orElseThrow();
-
-        // One distinct package, present in three images - not three "occurrences".
-        assertThat(mit.getPackageCount()).isEqualTo(1);
-        assertThat(mit.getImageCount()).isEqualTo(3);
     }
 
     private Map<String, Object> licensedComponent(String name, String version, String purl, String license) {

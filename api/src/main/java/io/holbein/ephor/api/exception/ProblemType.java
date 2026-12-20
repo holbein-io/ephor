@@ -18,7 +18,6 @@ public enum ProblemType {
     TRIAGE_SESSION_NOT_FOUND("/problems/triage-session-not-found", "Triage Session Not Found", HttpStatus.NOT_FOUND),
     TRIAGE_DECISION_NOT_FOUND("/problems/triage-decision-not-found", "Triage Decision Not Found", HttpStatus.NOT_FOUND),
     REMEDIATION_NOT_FOUND("/problems/remediation-not-found", "Remediation Not Found", HttpStatus.NOT_FOUND),
-    ESCALATION_NOT_FOUND("/problems/escalation-not-found", "Escalation Not Found", HttpStatus.NOT_FOUND),
     RESOURCE_NOT_FOUND("/problems/resource-not-found", "Resource Not Found", HttpStatus.NOT_FOUND),
 
     // Validation Errors (400)

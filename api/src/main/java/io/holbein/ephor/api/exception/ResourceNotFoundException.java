@@ -80,12 +80,4 @@ public class ResourceNotFoundException extends ApiException {
                 Map.of("remediationId", id)
         );
     }
-
-    public static ResourceNotFoundException escalation(long id) {
-        return new ResourceNotFoundException(
-                ProblemType.ESCALATION_NOT_FOUND,
-                String.format("Escalation with ID %d was not found", id),
-                Map.of("escalationId", id)
-        );
-    }
 }

@@ -20,7 +20,7 @@ public class NoneUserDirectoryProvider implements UserDirectoryProvider {
 
     @Override
     public UserDirectoryCapabilities getCapabilities() {
-        return new UserDirectoryCapabilities("none", false, false, false, false);
+        return new UserDirectoryCapabilities("none", false, false, false);
     }
 
     @Override

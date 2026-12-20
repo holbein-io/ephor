@@ -17,5 +17,4 @@ public interface CommentRepository extends JpaRepository<Comment, Long> {
 
     List<Comment> findByEntityTypeAndEntityIdOrderByCreatedAtAsc(EntityType entityType, Long entityId);
 
-    List<Comment> findByCreatedByOrderByCreatedAtDesc(String createdBy);
 }

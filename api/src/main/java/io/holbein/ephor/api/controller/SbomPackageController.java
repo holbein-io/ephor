@@ -3,7 +3,6 @@ package io.holbein.ephor.api.controller;
 import io.holbein.ephor.api.model.enums.Permission;
 import io.holbein.ephor.api.auth.RequireAuth;
 import io.holbein.ephor.api.dto.sbom.PackageSearchResult;
-import io.holbein.ephor.api.dto.sbom.SbomPackageResponses;
 import io.holbein.ephor.api.service.SbomQueryService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
@@ -41,22 +40,4 @@ public class SbomPackageController {
         return ResponseEntity.ok(sbomQueryService.findImagesByPackage(name, version));
     }
 
-    @GetMapping("/top")
-    public Page<SbomPackageResponses.TopPackage> topPackages(
-            @RequestParam(value = "size", defaultValue = "20") int size) {
-        return sbomQueryService.getTopPackages(PageRequest.of(0, size));
-    }
-
-    @GetMapping("/licenses")
-    public List<SbomPackageResponses.LicenseDistribution> licenseDistribution() {
-        return sbomQueryService.getLicenseDistribution();
-    }
-
-    @GetMapping("/licenses/search")
-    public Page<SbomPackageResponses.TopPackage> searchByLicense(
-            @RequestParam("license") String license,
-            @RequestParam(value = "page", defaultValue = "0") int page,
-            @RequestParam(value = "size", defaultValue = "25") int size) {
-        return sbomQueryService.findByLicense(license, PageRequest.of(page, size));
-    }
 }

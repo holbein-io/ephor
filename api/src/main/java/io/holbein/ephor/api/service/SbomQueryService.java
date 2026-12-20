@@ -3,8 +3,6 @@ package io.holbein.ephor.api.service;
 import io.holbein.ephor.api.dto.sbom.*;
 import io.holbein.ephor.api.entity.SbomDocument;
 import io.holbein.ephor.api.entity.SbomPackage;
-import io.holbein.ephor.api.exception.ProblemType;
-import io.holbein.ephor.api.exception.ResourceNotFoundException;
 import io.holbein.ephor.api.repositories.ContainerRepository;
 import io.holbein.ephor.api.repositories.SbomDocumentRepository;
 import io.holbein.ephor.api.repositories.SbomPackageRepository;
@@ -20,14 +18,12 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Timestamp;
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.UUID;
 
 @Slf4j
 @Service
@@ -44,17 +40,6 @@ public class SbomQueryService {
 
     public Optional<SbomDocument> findLatest(String imageReference) {
         return sbomDocumentRepository.findLatestByImageReference(imageReference);
-    }
-
-    public List<String> listImageReferences() {
-        return sbomDocumentRepository.findAllDistinctImageReferences();
-    }
-
-    public List<SbomHistoryEntry> getHistory(String imageReference) {
-        return sbomDocumentRepository.findAllByImageReferenceOrderByLastSeenDesc(imageReference)
-                .stream()
-                .map(this::toHistoryEntry)
-                .toList();
     }
 
     public Optional<SbomMetadata> getMetadata(String imageReference) {
@@ -100,76 +85,6 @@ public class SbomQueryService {
         return version != null
                 ? sbomPackageRepository.findImagesByPackageNameAndVersion(name, version)
                 : sbomPackageRepository.findImagesByPackageName(name);
-    }
-
-    public Page<SbomPackageResponses.TopPackage> getTopPackages(Pageable pageable) {
-        return sbomPackageRepository.findTopPackages(pageable).map(this::toTopPackage);
-    }
-
-    public List<SbomPackageResponses.LicenseDistribution> getLicenseDistribution() {
-        return sbomPackageRepository.getLicenseDistribution().stream()
-                .map(row -> SbomPackageResponses.LicenseDistribution.builder()
-                        .license((String) row[0])
-                        .packageCount((Long) row[1])
-                        .imageCount((Long) row[2])
-                        .build())
-                .toList();
-    }
-
-    // Distinct packages with image spread, matching the license distribution counts.
-    public Page<SbomPackageResponses.TopPackage> findByLicense(String license, Pageable pageable) {
-        return sbomPackageRepository.findByLicense(license, pageable).map(this::toTopPackage);
-    }
-
-    // --- Diff ---
-
-    public SbomDiffResult diff(UUID sbomIdA, UUID sbomIdB) {
-        sbomDocumentRepository.findById(sbomIdA)
-                .orElseThrow(() -> new ResourceNotFoundException(ProblemType.RESOURCE_NOT_FOUND,
-                        "SBOM document not found: " + sbomIdA));
-        SbomDocument docB = sbomDocumentRepository.findById(sbomIdB)
-                .orElseThrow(() -> new ResourceNotFoundException(ProblemType.RESOURCE_NOT_FOUND,
-                        "SBOM document not found: " + sbomIdB));
-
-        Map<String, SbomPackage> packagesA = indexByIdentity(sbomPackageRepository.findBySbomDocumentId(sbomIdA));
-        Map<String, SbomPackage> packagesB = indexByIdentity(sbomPackageRepository.findBySbomDocumentId(sbomIdB));
-
-        List<SbomDiffResult.PackageEntry> added = new ArrayList<>();
-        List<SbomDiffResult.PackageEntry> removed = new ArrayList<>();
-        List<SbomDiffResult.VersionChange> changed = new ArrayList<>();
-        int unchanged = 0;
-
-        for (Map.Entry<String, SbomPackage> entry : packagesB.entrySet()) {
-            SbomPackage pkgB = entry.getValue();
-            SbomPackage pkgA = packagesA.get(entry.getKey());
-
-            if (pkgA == null) {
-                added.add(toPackageEntry(pkgB));
-            } else if (!pkgA.getVersion().equals(pkgB.getVersion())) {
-                changed.add(SbomDiffResult.VersionChange.builder()
-                        .name(pkgB.getName())
-                        .type(pkgB.getType())
-                        .oldVersion(pkgA.getVersion())
-                        .newVersion(pkgB.getVersion())
-                        .build());
-            } else {
-                unchanged++;
-            }
-        }
-
-        for (Map.Entry<String, SbomPackage> entry : packagesA.entrySet()) {
-            if (!packagesB.containsKey(entry.getKey())) {
-                removed.add(toPackageEntry(entry.getValue()));
-            }
-        }
-
-        return SbomDiffResult.builder()
-                .imageReference(docB.getImageReference())
-                .added(added)
-                .removed(removed)
-                .changed(changed)
-                .unchangedCount(unchanged)
-                .build();
     }
 
     // --- Unreported CVEs (ADR-007) ---
@@ -321,28 +236,6 @@ public class SbomQueryService {
         };
     }
 
-    private SbomHistoryEntry toHistoryEntry(SbomDocument doc) {
-        return SbomHistoryEntry.builder()
-                .id(doc.getId())
-                .imageReference(doc.getImageReference())
-                .imageDigest(doc.getImageDigest())
-                .contentHash(doc.getContentHash())
-                .format(doc.getFormat())
-                .scanGroupId(doc.getScanGroupId())
-                .firstSeen(doc.getFirstSeen())
-                .lastSeen(doc.getLastSeen())
-                .build();
-    }
-
-    private SbomPackageResponses.TopPackage toTopPackage(Object[] row) {
-        return SbomPackageResponses.TopPackage.builder()
-                .name((String) row[0])
-                .version((String) row[1])
-                .type((String) row[2])
-                .imageCount((Long) row[3])
-                .build();
-    }
-
     private UnreportedCve toUnreportedCve(Object[] row) {
         return UnreportedCve.builder()
                 .cveId((String) row[0])
@@ -385,21 +278,4 @@ public class SbomQueryService {
                 .build();
     }
 
-    // Key on name + type so same-named packages of different types aren't collapsed.
-    private Map<String, SbomPackage> indexByIdentity(List<SbomPackage> packages) {
-        Map<String, SbomPackage> index = new LinkedHashMap<>();
-        for (SbomPackage pkg : packages) {
-            index.put(pkg.getName() + " " + (pkg.getType() == null ? "" : pkg.getType()), pkg);
-        }
-        return index;
-    }
-
-    private SbomDiffResult.PackageEntry toPackageEntry(SbomPackage pkg) {
-        return SbomDiffResult.PackageEntry.builder()
-                .name(pkg.getName())
-                .version(pkg.getVersion())
-                .type(pkg.getType())
-                .license(pkg.getLicense())
-                .build();
-    }
 }

@@ -1,14 +1,12 @@
 package io.holbein.ephor.api.service;
 
 import io.holbein.ephor.api.dto.sbom.SbomIngestRequest;
-import io.holbein.ephor.api.dto.sbom.SbomPackageResponses;
 import io.holbein.ephor.api.entity.SbomPackage;
 import io.holbein.ephor.api.repositories.SbomDocumentRepository;
 import io.holbein.ephor.api.repositories.SbomPackageRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 
 import java.util.List;
@@ -75,21 +73,6 @@ class SbomIndexingServiceTest extends BaseIntegrationTest {
         var results = sbomPackageQueryService.searchPackages("ssl", null, PageRequest.of(0, 10));
         assertThat(results.getContent()).hasSize(1);
         assertThat(results.getContent().get(0).getName()).isEqualTo("openssl");
-    }
-
-    @Test
-    void topPackages_orderedByImageCount() {
-        ingestCycloneDx("nginx:1.25", List.of(
-                Map.of("name", "openssl", "version", "3.0.12"),
-                Map.of("name", "zlib", "version", "1.2.13")
-        ));
-        ingestCycloneDx("redis:7.2", List.of(
-                Map.of("name", "openssl", "version", "3.0.12")
-        ));
-
-        Page<SbomPackageResponses.TopPackage> top = sbomPackageQueryService.getTopPackages(PageRequest.of(0, 10));
-        assertThat(top.getContent().get(0).getName()).isEqualTo("openssl");
-        assertThat(top.getContent().get(0).getImageCount()).isEqualTo(2);
     }
 
     private void ingestCycloneDx(String imageReference, List<Map<String, String>> components) {

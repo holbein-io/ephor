@@ -12,11 +12,10 @@ Trivy and Grype find your CVEs — thousands of them. Then the JSON scrolls off 
 
 - **Runtime-aware prioritization** — Ephor's scanner runs in-cluster, so it knows which findings are actually deployed. It combines that with CISA KEV and FIRST EPSS exploitation data to sort findings into clear priority tiers (P0–P3), surfacing the ones that are running, exploitable, and fixable ahead of a long list ranked only by CVSS.
 - **Unreported CVEs** — Ephor indexes the SBOM of every running image and cross-checks it against every CVE the scanner has found anywhere in the fleet, by exact package and version. When a known vulnerable package sits in a running image the scanner did not flag, it surfaces as a short, KEV-and-EPSS-ranked review list.
-- **Unified dashboard** — severity breakdowns, trend charts, and search across every image, namespace, and cluster
+- **Unified dashboard** — severity breakdowns, trend charts, and search across every image and namespace
 - **Triage workflows** — status management, comments, and a full audit trail
-- **Escalation management** for critical findings
-- **Remediation tracking** with SLA monitoring
-- **SBOM inventory** — package search, version diff, and license breakdown across images
+- **Remediation tracking**
+- **SBOMs** — stored per image, downloadable from the finding, with package search across images
 - **Scan ingestion REST API**
 - Multi-arch container images (amd64/arm64)
 

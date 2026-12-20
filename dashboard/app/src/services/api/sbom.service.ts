@@ -1,13 +1,9 @@
 import { apiClient } from './client';
-import { SbomMetadata, SbomHistoryEntry, SbomCoverage, PackageSearchResult, TopPackageEntry, PageResponse, LicenseDistributionEntry, SbomDiffResult, UnreportedCve, UnreportedCveSummary, UnreportedCveFilters } from '../../types';
+import { SbomMetadata, SbomCoverage, PackageSearchResult, PageResponse, UnreportedCve, UnreportedCveSummary, UnreportedCveFilters } from '../../types';
 
 export const sbomService = {
   async getMetadata(imageReference: string): Promise<SbomMetadata> {
     return apiClient.get('/sbom/metadata', { image_reference: imageReference });
-  },
-
-  async getHistory(imageReference: string): Promise<SbomHistoryEntry[]> {
-    return apiClient.get('/sbom/history', { image_reference: imageReference });
   },
 
   async getCoverage(): Promise<SbomCoverage> {
@@ -30,22 +26,6 @@ export const sbomService = {
     return apiClient.get('/sbom/packages/images', { name, version });
   },
 
-  async getTopPackages(size = 20): Promise<PageResponse<TopPackageEntry>> {
-    return apiClient.get('/sbom/packages/top', { size });
-  },
-
-  async getLicenseDistribution(): Promise<LicenseDistributionEntry[]> {
-    return apiClient.get('/sbom/packages/licenses');
-  },
-
-  async searchByLicense(license: string, page = 0, size = 25): Promise<PageResponse<TopPackageEntry>> {
-    return apiClient.get('/sbom/packages/licenses/search', { license, page, size });
-  },
-
-  async getDiff(sbomIdA: string, sbomIdB: string): Promise<SbomDiffResult> {
-    return apiClient.get('/sbom/diff', { sbom_id_a: sbomIdA, sbom_id_b: sbomIdB });
-  },
-
   async getUnreportedCves(filters: UnreportedCveFilters = {}, page = 0, size = 25): Promise<PageResponse<UnreportedCve>> {
     return apiClient.get('/sbom/alerts/unreported', { ...filters, page, size });
   },
@@ -54,7 +34,4 @@ export const sbomService = {
     return apiClient.get('/sbom/alerts/unreported/summary');
   },
 
-  async listImages(): Promise<string[]> {
-    return apiClient.get('/sbom/images');
-  },
 };

@@ -69,17 +69,6 @@ export interface Comment {
   created_at: string;
 }
 
-export interface Escalation {
-  id: number;
-  vulnerability_id: number;
-  escalation_level: number;
-  escalated_at: string;
-  escalated_by?: string;
-  reason?: string;
-  status: 'pending' | 'acknowledged' | 'resolved';
-  vulnerability?: Vulnerability;
-}
-
 export interface Scan {
   id: number;
   namespace: string;
@@ -126,7 +115,6 @@ export interface DashboardMetrics {
     P3: number;
   };
   action_now: number;
-  active_escalations: number;
 }
 
 export interface VulnerabilityTrend {
@@ -206,23 +194,6 @@ export interface TriageDecision {
   remediation_completion_method?: 'auto_resolved' | 'manual' | 'version_upgrade';
   remediation_updated_at?: string;
   workloads?: Workload[];
-}
-
-export interface TriageReport {
-  report_date: string;
-  date_range: number;
-  namespace: string;
-  new_cves: Array<Vulnerability & { affected_workloads: number }>;
-  overdue_resolutions: Array<
-    Vulnerability & { affected_workloads: number; marked_resolved_at: string }
-  >;
-  active_escalations: Array<Escalation & { vulnerability: Vulnerability }>;
-  summary: {
-    new_cves_count: number;
-    overdue_resolutions_count: number;
-    active_escalations_count: number;
-    critical_count: number;
-  };
 }
 
 export interface TriagePreparation {
@@ -352,17 +323,6 @@ export interface SbomMetadata {
   package_count: number;
 }
 
-export interface SbomHistoryEntry {
-  id: string;
-  image_reference: string;
-  image_digest: string;
-  content_hash: string;
-  format: string;
-  scan_group_id: string;
-  first_seen: string;
-  last_seen: string;
-}
-
 export interface SbomCoverage {
   total_images: number;
   images_with_sbom: number;
@@ -378,47 +338,12 @@ export interface PackageSearchResult {
   image_reference: string;
 }
 
-export interface TopPackageEntry {
-  name: string;
-  version: string;
-  type: string;
-  image_count: number;
-}
-
 export interface PageResponse<T> {
   content: T[];
   total_elements: number;
   total_pages: number;
   number: number;
   size: number;
-}
-
-export interface LicenseDistributionEntry {
-  license: string;
-  package_count: number;
-  image_count: number;
-}
-
-export interface SbomDiffResult {
-  image_reference: string;
-  added: PackageDiff[];
-  removed: PackageDiff[];
-  changed: PackageChangeDiff[];
-  unchanged_count: number;
-}
-
-export interface PackageDiff {
-  name: string;
-  version: string;
-  type: string;
-  license: string;
-}
-
-export interface PackageChangeDiff {
-  name: string;
-  type: string;
-  old_version: string;
-  new_version: string;
 }
 
 export interface UnreportedCve {

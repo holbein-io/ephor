@@ -2,7 +2,6 @@ import { Link, useLocation } from 'react-router-dom';
 import { Search, LogOut } from 'lucide-react';
 import { cn } from '../utils';
 import { useUser } from '../contexts/UserContext';
-import { useUserDirectory } from '../contexts/UserDirectoryContext';
 import { useNavBadges } from '../hooks/useNavBadges';
 
 interface LayoutProps {
@@ -12,7 +11,7 @@ interface LayoutProps {
 type NavItem = {
   name: string;
   href: string;
-  badgeKey?: 'vulnerabilities' | 'criticalHigh' | 'escalations';
+  badgeKey?: 'vulnerabilities' | 'criticalHigh';
 };
 
 const navigation: NavItem[] = [
@@ -20,19 +19,12 @@ const navigation: NavItem[] = [
   { name: 'Vulnerabilities', href: '/vulnerabilities', badgeKey: 'criticalHigh' },
   { name: 'Inventory', href: '/inventory' },
   { name: 'Triage', href: '/triage' },
-  { name: 'Escalations', href: '/escalations', badgeKey: 'escalations' },
 ];
 
 export function Layout({ children }: LayoutProps) {
   const location = useLocation();
   const { user, isAuthenticated, logout } = useUser();
-  const { capabilities } = useUserDirectory();
   const badges = useNavBadges();
-
-  const dynamicNav: NavItem[] = capabilities?.my_items_enabled
-    ? [{ name: 'My Items', href: '/my-items' }]
-    : [];
-  const allNavigation = [...navigation, ...dynamicNav];
 
   const initials = user?.displayName
     ? user.displayName.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)
@@ -47,7 +39,7 @@ export function Layout({ children }: LayoutProps) {
           </Link>
 
           <div className="flex items-center gap-0.5 flex-1">
-            {allNavigation.map((item) => {
+            {navigation.map((item) => {
               const isActive = location.pathname === item.href ||
                 (item.href !== '/' && location.pathname.startsWith(item.href));
 

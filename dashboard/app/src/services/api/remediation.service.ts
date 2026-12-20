@@ -67,22 +67,5 @@ export const remediationService = {
 
   async getComments(remediationId: number): Promise<RemediationComment[]> {
     return apiClient.get(`/remediations/${remediationId}/comments`);
-  },
-
-  async getStatistics(): Promise<{
-    total: number;
-    planned: number;
-    in_progress: number;
-    completed: number;
-    abandoned: number;
-    overdue: number;
-    completion_rate: number;
-    avg_completion_days: number;
-  }> {
-    return apiClient.get('/remediations/statistics');
-  },
-
-  async getOverdue(): Promise<Remediation[]> {
-    return apiClient.get('/remediations/overdue');
   }
 };

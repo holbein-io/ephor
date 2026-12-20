@@ -4,7 +4,6 @@ export interface DirectoryCapabilities {
   provider: string;
   user_search_enabled: boolean;
   strict_assignment: boolean;
-  my_items_enabled: boolean;
   user_sync_enabled: boolean;
 }
 
@@ -17,12 +16,6 @@ export interface KnownUserDto {
   last_seen_at: string;
 }
 
-export interface MyItemsResponse {
-  remediations: Array<{ id: number; vulnerability_id: number; cve_id: string; status: string; target_date: string }>;
-  escalations: Array<{ id: number; vulnerability_id: number; cve_id: string; status: string; escalated_at: string }>;
-  recent_comments: Array<{ id: number; entity_type: string | null; entity_id: number | null; vulnerability_id: number | null; cve_id: string | null; body: string; created_at: string }>;
-}
-
 export const usersService = {
   async getCapabilities(): Promise<DirectoryCapabilities> {
     return apiClient.get('/users/capabilities');
@@ -30,9 +23,5 @@ export const usersService = {
 
   async searchUsers(query: string, limit = 10): Promise<KnownUserDto[]> {
     return apiClient.get(`/users/search?q=${encodeURIComponent(query)}&limit=${limit}`);
-  },
-
-  async getMyItems(): Promise<MyItemsResponse> {
-    return apiClient.get('/users/me/items');
   },
 };

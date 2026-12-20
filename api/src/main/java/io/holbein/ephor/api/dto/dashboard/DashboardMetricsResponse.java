@@ -8,6 +8,5 @@ public record DashboardMetricsResponse(
         Map<String, Long> bySeverity,
         Map<String, Long> byStatus,
         Map<String, Long> byPriority,
-        long actionNow,
-        long activeEscalations
+        long actionNow
 ) {}

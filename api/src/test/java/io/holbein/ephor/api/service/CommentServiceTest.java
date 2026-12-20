@@ -65,13 +65,13 @@ class CommentServiceTest extends BaseIntegrationTest {
 
         commentService.addComment(EntityType.VULNERABILITY, 1L, "Comment on vuln 1");
         commentService.addComment(EntityType.VULNERABILITY, 1L, "Another comment on vuln 1");
-        commentService.addComment(EntityType.ESCALATION, 2L, "Comment on escalation 2");
+        commentService.addComment(EntityType.REMEDIATION, 2L, "Comment on remediation 2");
 
         List<Comment> vulnComments = commentService.getComments(EntityType.VULNERABILITY, 1L);
         assertThat(vulnComments).hasSize(2);
 
-        List<Comment> escalationComments = commentService.getComments(EntityType.ESCALATION, 2L);
-        assertThat(escalationComments).hasSize(1);
+        List<Comment> remediationComments = commentService.getComments(EntityType.REMEDIATION, 2L);
+        assertThat(remediationComments).hasSize(1);
 
         List<Comment> emptyComments = commentService.getComments(EntityType.VULNERABILITY, 999L);
         assertThat(emptyComments).isEmpty();

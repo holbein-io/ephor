@@ -7,15 +7,12 @@ import java.util.stream.Collectors;
 public enum Role {
     VIEWER("ephor-viewers", Set.of(
             Permission.VIEW_VULNERABILITIES,
-            Permission.VIEW_ESCALATIONS,
             Permission.VIEW_TRIAGE,
             Permission.VIEW_REMEDIATIONS
     )),
     ANALYST("ephor-analysts", Set.of(
             Permission.VIEW_VULNERABILITIES,
             Permission.MANAGE_VULNERABILITIES,
-            Permission.VIEW_ESCALATIONS,
-            Permission.MANAGE_ESCALATIONS,
             Permission.VIEW_TRIAGE,
             Permission.MANAGE_TRIAGE,
             Permission.VIEW_REMEDIATIONS,
@@ -24,8 +21,6 @@ public enum Role {
     LEAD("ephor-leads", Set.of(
             Permission.VIEW_VULNERABILITIES,
             Permission.MANAGE_VULNERABILITIES,
-            Permission.VIEW_ESCALATIONS,
-            Permission.MANAGE_ESCALATIONS,
             Permission.VIEW_TRIAGE,
             Permission.MANAGE_TRIAGE,
             Permission.VIEW_REMEDIATIONS,

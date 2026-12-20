@@ -6,7 +6,6 @@ import io.holbein.ephor.api.dto.dashboard.NamespacePriorityResponse;
 import io.holbein.ephor.api.dto.dashboard.PriorityRuleResponse;
 import io.holbein.ephor.api.dto.dashboard.VulnerabilityTrendResponse;
 import io.holbein.ephor.api.entity.VulnerabilityInstance;
-import io.holbein.ephor.api.model.enums.EscalationStatus;
 import io.holbein.ephor.api.model.enums.SeverityLevel;
 import io.holbein.ephor.api.prioritization.PriorityTiers;
 import io.holbein.ephor.api.repositories.*;
@@ -24,7 +23,6 @@ import java.util.*;
 public class DashboardService {
 
     private final VulnerabilityInstanceRepository instanceRepository;
-    private final EscalationRepository escalationRepository;
     private final WorkloadRepository workloadRepository;
     private final PriorityTiers priorityTiers;
 
@@ -47,17 +45,13 @@ public class DashboardService {
         Map<String, Long> byPriority = buildPriorityMap();
         long actionNow = byPriority.getOrDefault("P0", 0L) + byPriority.getOrDefault("P1", 0L);
 
-        long activeEscalations = escalationRepository.countByStatusIn(
-                List.of(EscalationStatus.pending, EscalationStatus.acknowledged));
-
         return new DashboardMetricsResponse(
                 totalVulnerabilities,
                 totalActive,
                 bySeverity,
                 byStatus,
                 byPriority,
-                actionNow,
-                activeEscalations
+                actionNow
         );
     }
 

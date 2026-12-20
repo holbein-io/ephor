@@ -3,8 +3,6 @@ package io.holbein.ephor.api.controller;
 import io.holbein.ephor.api.model.enums.Permission;
 import io.holbein.ephor.api.auth.RequireAuth;
 import io.holbein.ephor.api.dto.sbom.SbomCoverageResponse;
-import io.holbein.ephor.api.dto.sbom.SbomDiffResult;
-import io.holbein.ephor.api.dto.sbom.SbomHistoryEntry;
 import io.holbein.ephor.api.dto.sbom.SbomIngestRequest;
 import io.holbein.ephor.api.dto.sbom.SbomIngestResponse;
 import io.holbein.ephor.api.dto.sbom.SbomMetadata;
@@ -32,7 +30,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.UUID;
 
 @Slf4j
 @RestController
@@ -75,17 +72,6 @@ public class SbomController {
                 .body(sbom.getDocument());
     }
 
-    @GetMapping("/history")
-    public ResponseEntity<List<SbomHistoryEntry>> getHistory(@RequestParam("image_reference") String imageReference) {
-        List<SbomHistoryEntry> history = sbomQueryService.getHistory(imageReference);
-        return ResponseEntity.ok(history);
-    }
-
-    @GetMapping("/images")
-    public List<String> listImages() {
-        return sbomQueryService.listImageReferences();
-    }
-
     @GetMapping("/metadata")
     public ResponseEntity<SbomMetadata> getMetadata(@RequestParam("image_reference") String imageReference) {
         return sbomQueryService.getMetadata(imageReference)
@@ -117,12 +103,6 @@ public class SbomController {
     @GetMapping("/coverage")
     public SbomCoverageResponse getCoverage() {
         return sbomQueryService.getCoverage();
-    }
-
-    @GetMapping("/diff")
-    public SbomDiffResult diff(@RequestParam("sbom_id_a") UUID sbomIdA,
-                               @RequestParam("sbom_id_b") UUID sbomIdB) {
-        return sbomQueryService.diff(sbomIdA, sbomIdB);
     }
 
     @GetMapping("/alerts/unreported")

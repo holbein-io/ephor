@@ -56,7 +56,7 @@ public class KeycloakUserDirectoryProvider implements UserDirectoryProvider {
 
     @Override
     public UserDirectoryCapabilities getCapabilities() {
-        return new UserDirectoryCapabilities("keycloak", true, true, true, true);
+        return new UserDirectoryCapabilities("keycloak", true, true, true);
     }
 
     @Override

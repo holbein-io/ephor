@@ -4,7 +4,6 @@ import { dashboardService } from '../services/api';
 export interface NavBadges {
   vulnerabilities: number;
   criticalHigh: number;
-  escalations: number;
 }
 
 export function useNavBadges() {
@@ -17,8 +16,7 @@ export function useNavBadges() {
 
   const badges: NavBadges = {
     vulnerabilities: metrics?.by_status?.open || 0,
-    criticalHigh: (metrics?.by_severity?.CRITICAL || 0) + (metrics?.by_severity?.HIGH || 0),
-    escalations: metrics?.active_escalations || 0
+    criticalHigh: (metrics?.by_severity?.CRITICAL || 0) + (metrics?.by_severity?.HIGH || 0)
   };
 
   return badges;

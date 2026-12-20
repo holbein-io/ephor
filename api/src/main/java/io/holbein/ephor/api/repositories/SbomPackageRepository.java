@@ -28,34 +28,4 @@ public interface SbomPackageRepository extends JpaRepository<SbomPackage, UUID> 
 
     @Query("SELECT DISTINCT sp.imageReference FROM SbomPackage sp WHERE sp.name = :name AND sp.version = :version")
     List<String> findImagesByPackageNameAndVersion(@Param("name") String name, @Param("version") String version);
-
-    @Query("""
-        SELECT sp.name, sp.version, sp.type, COUNT(DISTINCT sp.imageReference) as imageCount
-        FROM SbomPackage sp
-        GROUP BY sp.name, sp.version, sp.type
-        ORDER BY imageCount DESC
-        """)
-    Page<Object[]> findTopPackages(Pageable pageable);
-
-    List<SbomPackage> findBySbomDocumentId(UUID sbomId);
-
-    @Query("""
-        SELECT sp.license,
-               COUNT(DISTINCT CONCAT(sp.name, '@', sp.version, '@', COALESCE(sp.type, ''))),
-               COUNT(DISTINCT sp.imageReference)
-        FROM SbomPackage sp
-        WHERE sp.license IS NOT NULL
-        GROUP BY sp.license
-        ORDER BY COUNT(DISTINCT CONCAT(sp.name, '@', sp.version, '@', COALESCE(sp.type, ''))) DESC
-        """)
-    List<Object[]> getLicenseDistribution();
-
-    @Query("""
-        SELECT sp.name, sp.version, sp.type, COUNT(DISTINCT sp.imageReference)
-        FROM SbomPackage sp
-        WHERE sp.license = :license
-        GROUP BY sp.name, sp.version, sp.type
-        ORDER BY COUNT(DISTINCT sp.imageReference) DESC
-        """)
-    Page<Object[]> findByLicense(@Param("license") String license, Pageable pageable);
 }

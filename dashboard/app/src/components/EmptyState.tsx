@@ -101,16 +101,6 @@ export function NoActiveRemediation() {
   );
 }
 
-export function NoEscalations() {
-  return (
-    <EmptyState
-      icon={CheckCircle2}
-      title="No active escalations"
-      description="There are no pending escalations at this time. Escalations are created when vulnerabilities require urgent attention from security leads."
-    />
-  );
-}
-
 export function NoTriageSession() {
   return (
     <EmptyState

@@ -25,8 +25,6 @@ export interface AuthConfig {
 export type Permission =
   | 'VIEW_VULNERABILITIES'
   | 'MANAGE_VULNERABILITIES'
-  | 'VIEW_ESCALATIONS'
-  | 'MANAGE_ESCALATIONS'
   | 'VIEW_TRIAGE'
   | 'MANAGE_TRIAGE'
   | 'VIEW_REMEDIATIONS'

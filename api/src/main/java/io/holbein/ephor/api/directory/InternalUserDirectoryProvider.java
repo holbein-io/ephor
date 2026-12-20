@@ -25,7 +25,7 @@ public class InternalUserDirectoryProvider implements UserDirectoryProvider {
 
     @Override
     public UserDirectoryCapabilities getCapabilities() {
-        return new UserDirectoryCapabilities("internal", true, false, true, false);
+        return new UserDirectoryCapabilities("internal", true, false, false);
     }
 
     @Override

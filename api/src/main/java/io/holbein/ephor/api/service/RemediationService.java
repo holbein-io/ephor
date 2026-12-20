@@ -7,7 +7,6 @@ import io.holbein.ephor.api.entity.Vulnerability;
 import io.holbein.ephor.api.mapper.remediation.RemediationCommentMapper;
 import io.holbein.ephor.api.mapper.remediation.RemediationMapper;
 import io.holbein.ephor.api.model.enums.CompletionMethod;
-import io.holbein.ephor.api.model.enums.RemediationPriority;
 import io.holbein.ephor.api.model.enums.RemediationStatus;
 import io.holbein.ephor.api.repositories.RemediationCommentRepository;
 import io.holbein.ephor.api.repositories.RemediationRepository;
@@ -18,7 +17,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
-import java.time.LocalDate;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
@@ -142,42 +140,6 @@ public class RemediationService {
         RemediationComment comment = RemediationCommentMapper.toEntity(request, remediation);
         remediationCommentRepository.save(comment);
         return RemediationCommentMapper.toResponse(comment);
-    }
-
-    @Transactional(readOnly = true)
-    public RemediationStatisticsResponse getStatistics() {
-        long total = remediationRepository.count();
-        long planned = remediationRepository.countByStatus(RemediationStatus.planned);
-        long inProgress = remediationRepository.countByStatus(RemediationStatus.in_progress);
-        long completed = remediationRepository.countByStatus(RemediationStatus.completed);
-        long abandoned = remediationRepository.countByStatus(RemediationStatus.abandoned);
-        long overdue = remediationRepository.countOverdue(ACTIVE_STATUSES, LocalDate.now());
-
-        Double completionRate = total > 0
-                ? (completed * 100.0) / total
-                : null;
-
-        Double avgDays = remediationRepository.avgCompletionDays();
-
-        return new RemediationStatisticsResponse(
-                (int) total,
-                (int) planned,
-                (int) inProgress,
-                (int) completed,
-                (int) abandoned,
-                (int) overdue,
-                completionRate,
-                avgDays,
-                Instant.now()
-        );
-    }
-
-    @Transactional(readOnly = true)
-    public List<RemediationResponse> getOverdueRemediations(RemediationPriority priority, String assignedTo) {
-        return remediationRepository.findOverdueFiltered(
-                        ACTIVE_STATUSES, LocalDate.now(), priority, assignedTo).stream()
-                .map(RemediationMapper::toResponse)
-                .toList();
     }
 
     @Transactional

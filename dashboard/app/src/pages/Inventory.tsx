@@ -1,22 +1,17 @@
 import { useState, useCallback, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Search, Package, ArrowUpDown } from 'lucide-react';
-import { PackageSearchResult, TopPackageEntry } from '../types';
+import { Search, Package } from 'lucide-react';
 import { sbomService } from '../services/api';
-import { LicenseAudit } from '../components/sbom/LicenseAudit';
-import { SbomExplorer } from '../components/sbom/SbomExplorer';
 import { UnreportedCvesList } from '../components/sbom/UnreportedCvesList';
 import { Pagination } from '../components/Pagination';
 import { ImageRef } from '../components/ImageRef';
 import { cn } from '../utils';
 
-type Tab = 'packages' | 'licenses' | 'sboms' | 'unreported';
+type Tab = 'packages' | 'unreported';
 
 const tabs: { key: Tab; label: string }[] = [
   { key: 'packages', label: 'Packages' },
-  { key: 'licenses', label: 'Licenses' },
-  { key: 'sboms', label: 'SBOMs' },
   { key: 'unreported', label: 'Unreported CVEs' },
 ];
 
@@ -53,8 +48,6 @@ export function Inventory() {
       </div>
 
       {activeTab === 'packages' && <PackageSearch />}
-      {activeTab === 'licenses' && <LicenseAudit />}
-      {activeTab === 'sboms' && <SbomExplorer />}
       {activeTab === 'unreported' && <UnreportedCvesList />}
     </div>
   );
@@ -75,31 +68,22 @@ function PackageSearch() {
     }, 400);
   }, []);
 
-  const { data: searchResults, isLoading: isSearching } = useQuery({
+  const { data: searchResults, isLoading } = useQuery({
     queryKey: ['package-search', searchQuery, page],
     queryFn: () => sbomService.searchPackages(searchQuery, undefined, page),
     enabled: searchQuery.length >= 2,
   });
 
-  const { data: topPackages, isLoading: isLoadingTop } = useQuery({
-    queryKey: ['top-packages'],
-    queryFn: () => sbomService.getTopPackages(20),
-    enabled: searchQuery.length < 2,
-  });
-
   const showSearch = searchQuery.length >= 2;
-  const totalElements = showSearch ? searchResults?.total_elements : topPackages?.total_elements;
-  const totalPages = showSearch ? searchResults?.total_pages : 1;
-  const isLoading = showSearch ? isSearching : isLoadingTop;
-  const results = showSearch ? searchResults?.content : topPackages?.content;
+  const totalElements = searchResults?.total_elements;
+  const totalPages = searchResults?.total_pages;
+  const results = searchResults?.content;
 
   return (
     <>
-      {totalElements !== undefined && (
+      {showSearch && totalElements !== undefined && (
         <p className="text-sm text-text-secondary -mt-1">
-          {showSearch
-            ? `${totalElements.toLocaleString()} packages matching "${searchQuery}"`
-            : `Top ${results?.length || 0} packages across fleet`}
+          {`${totalElements.toLocaleString()} packages matching "${searchQuery}"`}
         </p>
       )}
 
@@ -117,7 +101,7 @@ function PackageSearch() {
       </div>
 
       <div className="bg-bg-secondary border border-border rounded-2xl overflow-hidden">
-        {isLoading ? (
+        {showSearch && isLoading ? (
           <div className="px-6 py-12 text-center">
             <div className="inline-block h-5 w-5 border-2 border-accent border-t-transparent rounded-full animate-spin" />
           </div>
@@ -125,9 +109,9 @@ function PackageSearch() {
           <div className="px-6 py-12 text-center">
             <Package className="h-8 w-8 text-text-tertiary mx-auto mb-3" />
             <p className="text-sm text-text-tertiary">
-              {searchQuery.length >= 2
+              {showSearch
                 ? `No packages found matching "${searchQuery}"`
-                : 'No packages indexed yet. Ingest SBOMs to populate the inventory.'}
+                : 'Type at least two characters to search the packages of all images.'}
             </p>
           </div>
         ) : (
@@ -138,16 +122,8 @@ function PackageSearch() {
                   <th className="px-5 py-3 text-left text-caption font-bold tracking-[0.1em] uppercase text-text-tertiary">Package</th>
                   <th className="px-5 py-3 text-left text-caption font-bold tracking-[0.1em] uppercase text-text-tertiary">Version</th>
                   <th className="px-5 py-3 text-left text-caption font-bold tracking-[0.1em] uppercase text-text-tertiary">Type</th>
-                  {showSearch ? (
-                    <>
-                      <th className="px-5 py-3 text-left text-caption font-bold tracking-[0.1em] uppercase text-text-tertiary">License</th>
-                      <th className="px-5 py-3 text-left text-caption font-bold tracking-[0.1em] uppercase text-text-tertiary">Image</th>
-                    </>
-                  ) : (
-                    <th className="px-5 py-3 text-right text-caption font-bold tracking-[0.1em] uppercase text-text-tertiary">
-                      <span className="inline-flex items-center gap-1">Images <ArrowUpDown className="h-3 w-3" /></span>
-                    </th>
-                  )}
+                  <th className="px-5 py-3 text-left text-caption font-bold tracking-[0.1em] uppercase text-text-tertiary">License</th>
+                  <th className="px-5 py-3 text-left text-caption font-bold tracking-[0.1em] uppercase text-text-tertiary">Image</th>
                 </tr>
               </thead>
               <tbody>
@@ -166,24 +142,16 @@ function PackageSearch() {
                         </span>
                       )}
                     </td>
-                    {showSearch ? (
-                      <>
-                        <td className="px-5 py-3.5 text-xs text-text-secondary">{(pkg as PackageSearchResult).license || '-'}</td>
-                        <td className="px-5 py-3.5">
-                          <ImageRef references={(pkg as PackageSearchResult).image_reference} className="text-caption w-full" />
-                        </td>
-                      </>
-                    ) : (
-                      <td className="px-5 py-3.5 text-right">
-                        <span className="font-mono text-sm font-medium text-accent">{(pkg as TopPackageEntry).image_count}</span>
-                      </td>
-                    )}
+                    <td className="px-5 py-3.5 text-xs text-text-secondary">{pkg.license || '-'}</td>
+                    <td className="px-5 py-3.5">
+                      <ImageRef references={pkg.image_reference} className="text-caption w-full" />
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
 
-            {showSearch && totalPages !== undefined && (
+            {totalPages !== undefined && (
               <Pagination page={page} totalPages={totalPages} onPageChange={setPage} />
             )}
           </>

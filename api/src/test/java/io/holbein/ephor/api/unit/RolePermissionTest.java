@@ -35,7 +35,6 @@ class RolePermissionTest {
 
         assertThat(result).containsExactlyInAnyOrder(
                 Permission.VIEW_VULNERABILITIES,
-                Permission.VIEW_ESCALATIONS,
                 Permission.VIEW_TRIAGE,
                 Permission.VIEW_REMEDIATIONS
         );
@@ -53,8 +52,6 @@ class RolePermissionTest {
         assertThat(result).contains(
                 Permission.VIEW_VULNERABILITIES,
                 Permission.MANAGE_VULNERABILITIES,
-                Permission.VIEW_ESCALATIONS,
-                Permission.MANAGE_ESCALATIONS,
                 Permission.VIEW_TRIAGE,
                 Permission.MANAGE_TRIAGE,
                 Permission.VIEW_REMEDIATIONS,
@@ -98,7 +95,6 @@ class RolePermissionTest {
 
         assertThat(result).containsExactlyInAnyOrder(
                 Permission.VIEW_VULNERABILITIES,
-                Permission.VIEW_ESCALATIONS,
                 Permission.VIEW_TRIAGE,
                 Permission.VIEW_REMEDIATIONS
         );

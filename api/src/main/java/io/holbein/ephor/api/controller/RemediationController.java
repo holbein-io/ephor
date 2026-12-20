@@ -3,7 +3,6 @@ package io.holbein.ephor.api.controller;
 import io.holbein.ephor.api.model.enums.Permission;
 import io.holbein.ephor.api.auth.RequireAuth;
 import io.holbein.ephor.api.dto.remediation.*;
-import io.holbein.ephor.api.model.enums.RemediationPriority;
 import io.holbein.ephor.api.service.RemediationService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -26,18 +25,6 @@ public class RemediationController {
     @GetMapping("/vulnerability/{vulnerabilityId}")
     public List<RemediationDetailResponse> getRemediationsByVulnerability(@PathVariable Long vulnerabilityId) {
         return remediationService.getRemediationsByVulnerability(vulnerabilityId);
-    }
-
-    @GetMapping("/statistics")
-    public RemediationStatisticsResponse getStatistics() {
-        return remediationService.getStatistics();
-    }
-
-    @GetMapping("/overdue")
-    public List<RemediationResponse> getOverdueRemediations(
-            @RequestParam(required = false) RemediationPriority priority,
-            @RequestParam(required = false, name = "assigned_to") String assignedTo) {
-        return remediationService.getOverdueRemediations(priority, assignedTo);
     }
 
     @GetMapping("/{id}")
