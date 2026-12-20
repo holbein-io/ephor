@@ -63,6 +63,10 @@ The issue tracker owns the work, the assignee and the deadline. Ephor keeps the 
 the external issue reference, and the one thing only it can know: whether the finding is actually gone in the
 next scan.
 
+A remediation is `open`, `verified` once no container reports the finding any more, or
+`closed` when a later triage decision on the finding replaces it. There is no status to set
+by hand.
+
 ### Export of decisions
 
 - ITSEC has a regulatory duty to document and track vulnerabilities, and the triage

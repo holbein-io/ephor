@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted - Not implemented
+Accepted - Implemented; the field values of the two real projects are still to be set
 
 ## Date
 
@@ -52,23 +52,34 @@ configuration.
 ```yaml
 ephor:
   export:
+    dashboard-url: https://ephor.example.com
     jira:
       targets:
-        - name: itsec
+        itsec:
           records: triage-decisions, policies
           api-url: https://gateway.example.com/jira
+          browse-url: https://jira.example.com/browse
           auth:
             mode: oauth2-client-credentials
+            token-url: https://gateway.example.com/oauth2/token
+            client-id: ephor
+            client-secret: ${JIRA_ITSEC_CLIENT_SECRET}
           project: SEC
           issue-type: Vulnerability
-        - name: remediation
+        ops:
           records: remediations
           api-url: https://jira.example.com/rest/api/2
           auth:
             mode: bearer
+            token: ${JIRA_OPS_TOKEN}
           project: OPS
           issue-type: Task
 ```
+
+Targets are keyed by name, not listed, so that one target's values can come from several
+places: the settings above from a file or the chart, a secret from an environment variable.
+`dashboard-url` adds a link back to Ephor to every issue, and `browse-url` lets Ephor link
+to the issue.
 
 ### What becomes an issue
 
@@ -103,8 +114,14 @@ and the comments still to send.
   retry by hand.
 - Records decided before the connector was switched on are not exported by themselves.
   `POST /exports/backfill` queues them once.
+- `POST /exports/{id}/retry` and `POST /exports/retry` queue failed exports again. Both and
+  the backfill need the permission `MANAGE_ADMIN`.
 
-The client code of `jira-mcp-server` is the starting point.
+A change made while an export is being sent is not lost: the row stays pending and is sent
+again.
+
+The calls are the ones `jira-mcp-server` uses: create issue, edit issue, add comment, set
+issue property.
 
 ## Open questions
 
