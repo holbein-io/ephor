@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted - Not implemented
+Accepted - Implemented for the API, compose, Helm and the scanner. Open: ephor-tui login, deployment (work items 4 and 6)
 
 ## Date
 
