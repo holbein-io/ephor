@@ -14,8 +14,8 @@ Trivy and Grype find your CVEs — thousands of them. Then the JSON scrolls off 
 - **Unreported CVEs** — Ephor indexes the SBOM of every running image and cross-checks it against every CVE the scanner has found anywhere in the fleet, by exact package and version. When a known vulnerable package sits in a running image the scanner did not flag, it surfaces as a short, KEV-and-EPSS-ranked review list.
 - **Unified dashboard** — severity breakdowns, trend charts, and search across every image and namespace
 - **Triage workflows** — status management, comments, and a full audit trail
-- **Policies** — standing decisions that apply to every finding they match, now and later, and end by themselves when a fix appears or the finding becomes exploitable
-- **Remediation tracking**
+- **Policies** — standing decisions that apply to every finding they match, now and later, and can end by themselves when a fix appears or the finding becomes exploitable
+- **Jira export** — triage decisions, policies and remediations become Jira issues that Ephor keeps current, and a remediation is verified once the finding is gone from the scans
 - **SBOMs** — stored per image, downloadable from the finding, with package search across images
 - **Scan ingestion REST API**
 - Multi-arch container images (amd64/arm64)

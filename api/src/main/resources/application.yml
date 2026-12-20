@@ -66,6 +66,22 @@ ephor:
     initial-delay: ${EPHOR_ENRICHMENT_INITIAL_DELAY:30000}
     # Deprecated: only feeds the default tier rules; set ephor.prioritization.tiers instead.
     epss-threshold: ${EPHOR_ENRICHMENT_EPSS_THRESHOLD:0.10}
+  # Export of decisions, policies and remediations to Jira (ADR-011). Off without targets.
+  # export:
+  #   dashboard-url: https://ephor.example.com
+  #   jira:
+  #     targets:
+  #       itsec:
+  #         records: triage-decisions, policies
+  #         api-url: https://gateway.example.com/jira
+  #         browse-url: https://jira.example.com/browse
+  #         auth:
+  #           mode: oauth2-client-credentials   # or bearer (token), basic (username, password)
+  #           token-url: https://gateway.example.com/oauth2/token
+  #           client-id: ephor
+  #           client-secret: ${JIRA_ITSEC_CLIENT_SECRET}
+  #         project: SEC
+  #         issue-type: Vulnerability
   # Priority tier rules (ADR-008). Without `tiers`, the ADR-004 defaults apply.
   prioritization:
     epss-missing: ${EPHOR_PRIORITIZATION_EPSS_MISSING:treat-as-zero}

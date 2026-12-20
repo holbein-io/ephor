@@ -9,6 +9,8 @@ import io.holbein.ephor.api.entity.Policy;
 import io.holbein.ephor.api.exception.ApiException;
 import io.holbein.ephor.api.exception.ProblemType;
 import io.holbein.ephor.api.exception.ResourceNotFoundException;
+import io.holbein.ephor.api.export.ExportService;
+import io.holbein.ephor.api.export.RecordType;
 import io.holbein.ephor.api.model.enums.AuditAction;
 import io.holbein.ephor.api.model.enums.EntityType;
 import io.holbein.ephor.api.repositories.PolicyRepository;
@@ -33,6 +35,7 @@ public class PolicyService {
 
     private final PolicyRepository policyRepository;
     private final AuditService auditService;
+    private final ExportService exportService;
 
     @Transactional(readOnly = true)
     public List<PolicyResponse> list() {
@@ -81,6 +84,8 @@ public class PolicyService {
         policyRepository.delete(policy);
         policyRepository.flush();
         auditService.log(AuditAction.POLICY_DELETED, EntityType.POLICY, id, deleted);
+        exportService.changed(RecordType.POLICIES, id,
+                "Policy deleted by %s.".formatted(UserContextHolder.getUsername("system")));
         evaluate(null, released);
     }
 
@@ -116,6 +121,8 @@ public class PolicyService {
         evaluate(null);
         PolicyResponse response = response(saved);
         auditService.log(action, EntityType.POLICY, saved.getId(), response);
+        exportService.changed(RecordType.POLICIES, saved.getId(),
+                "Policy changed by %s.".formatted(UserContextHolder.getUsername("system")));
         return response;
     }
 

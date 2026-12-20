@@ -391,3 +391,17 @@ export interface NamespacePriority {
   p2: number;
   p3: number;
 }
+
+export type ExportRecordType = 'TRIAGE_DECISIONS' | 'POLICIES' | 'REMEDIATIONS';
+
+export interface Export {
+  id: number;
+  target: string;
+  record_type: ExportRecordType;
+  record_id: number;
+  issue_key?: string;
+  issue_url?: string;
+  state: 'pending' | 'exported' | 'failed';
+  last_error?: string;
+  updated_at: string;
+}

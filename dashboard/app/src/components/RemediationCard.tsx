@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ClipboardList } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Badge } from './ui/badge';
+import { ExportBadges } from './ExportBadges';
 import { remediationService } from '../services/api';
 import { Remediation, RemediationStatus } from '../types';
 import { formatDate } from '../utils';
@@ -42,6 +43,7 @@ export function RemediationCard({ vulnerabilityId }: { vulnerabilityId: number }
                 </span>
               </div>
               {remediation.notes && <p className="text-sm text-text-secondary">{remediation.notes}</p>}
+              <ExportBadges recordType="REMEDIATIONS" recordId={remediation.id} />
             </div>
           ))
         ) : (

@@ -10,8 +10,6 @@
 ##
 ## Keycloak admin console: http://localhost:8180/admin (admin / admin)
 ##
-## The Keycloak user sync needs no setup. If the API starts before Keycloak is up, the
-## first sync fails and the next one runs 15 minutes later; restart the API to sync at once.
 
 services:
 

@@ -22,6 +22,9 @@ data:
   {{- if .Values.api.auth.idpLogoutUrl }}
   AUTH_IDP_LOGOUT_URL: {{ .Values.api.auth.idpLogoutUrl | quote }}
   {{- end }}
-  {{- with .Values.api.prioritization }}
-  SPRING_APPLICATION_JSON: {{ dict "ephor" (dict "prioritization" .) | toJson | quote }}
+  {{- $ephor := dict }}
+  {{- with .Values.api.prioritization }}{{- $_ := set $ephor "prioritization" . }}{{- end }}
+  {{- with .Values.api.export }}{{- $_ := set $ephor "export" . }}{{- end }}
+  {{- if $ephor }}
+  SPRING_APPLICATION_JSON: {{ dict "ephor" $ephor | toJson | quote }}
   {{- end }}

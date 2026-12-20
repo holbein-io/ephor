@@ -9,6 +9,7 @@ import { cn, formatDateOnly, pluralize } from '../utils';
 import { StatusBadge } from '../components/StatusBadge';
 import { SeverityBadge } from '../components/SeverityBadge';
 import { PolicyForm } from '../components/policies/PolicyForm';
+import { ExportBadges } from '../components/ExportBadges';
 import {
   Button,
   Dialog,
@@ -179,6 +180,7 @@ export function Policies() {
                     {isOpen && (
                       <tr className="border-b border-border/50 bg-bg-primary/40">
                         <td colSpan={canManage ? 6 : 5} className="px-5 py-3">
+                          <ExportBadges recordType="POLICIES" recordId={policy.id} />
                           <PolicyDecisions policyId={policy.id} />
                         </td>
                       </tr>

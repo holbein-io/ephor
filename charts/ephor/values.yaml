@@ -68,6 +68,28 @@ api:
   #               - epss-min: 0.7
   prioritization: {}
 
+  # Export of decisions, policies and remediations to Jira (ADR-011), passed to the API
+  # as SPRING_APPLICATION_JSON. Empty switches it off. Keep secrets out of the values:
+  # reference an environment variable set through extraEnv from a Secret.
+  #   dashboard-url: https://ephor.example.com
+  #   jira:
+  #     targets:
+  #       itsec:
+  #         records: triage-decisions, policies
+  #         api-url: https://gateway.example.com/jira
+  #         browse-url: https://jira.example.com/browse
+  #         auth:
+  #           mode: oauth2-client-credentials
+  #           token-url: https://gateway.example.com/oauth2/token
+  #           client-id: ephor
+  #           client-secret: ${JIRA_ITSEC_CLIENT_SECRET}
+  #         project: SEC
+  #         issue-type: Vulnerability
+  #         fields:
+  #           customfield_10010:
+  #             value: Internal
+  export: {}
+
   extraEnv: []
   extraEnvFrom: []
 

@@ -22,6 +22,8 @@ public interface TriageDecisionRepository extends JpaRepository<TriageDecision, 
     // Check if decision exists
     boolean existsByTriageSessionIdAndVulnerabilityId(Long sessionId, Long vulnerabilityId);
 
+    List<TriageDecision> findByVulnerabilityIdOrderByCreatedAtAsc(Long vulnerabilityId);
+
     // Find decisions by status
     List<TriageDecision> findByDecisionOrderByCreatedAtDesc(DecisionStatus status);
 

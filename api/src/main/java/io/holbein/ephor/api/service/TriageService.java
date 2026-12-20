@@ -14,6 +14,8 @@ import io.holbein.ephor.api.dto.triage.session.SessionResponse;
 import io.holbein.ephor.api.dto.triage.session.UpdateSessionRequest;
 import io.holbein.ephor.api.dto.triage.shared.DeleteResponse;
 import io.holbein.ephor.api.entity.*;
+import io.holbein.ephor.api.export.ExportService;
+import io.holbein.ephor.api.export.RecordType;
 import io.holbein.ephor.api.mapper.triage.DecisionMapper;
 import io.holbein.ephor.api.mapper.triage.PreparationMapper;
 import io.holbein.ephor.api.mapper.triage.SessionMapper;
@@ -49,6 +51,7 @@ public class TriageService {
     private final VulnerabilityInstanceRepository vulnerabilityInstanceRepository;
     private final AuditService auditService;
     private final RemediationService remediationService;
+    private final ExportService exportService;
 
     @Transactional(readOnly = true)
     public List<SessionResponse> getTriageSessions(SessionStatus status) {
@@ -380,10 +383,14 @@ public class TriageService {
                     .notes(request.notes())
                     .build();
             decision.setRemediation(remediation);
-            triageDecisionRepository.save(decision);
+            triageDecisionRepository.saveAndFlush(decision);
+            exportService.changed(RecordType.REMEDIATIONS, decision.getRemediation().getId(), null);
         }
 
         applyDecisionToInstances(request.vulnerabilityId(), request.status());
+        exportService.changed(RecordType.TRIAGE_DECISIONS, vulnerability.getId(),
+                "Decision %s by %s.%s".formatted(request.status(), request.decidedBy(),
+                        request.notes() == null ? "" : " " + request.notes()));
 
         auditService.log(AuditAction.TRIAGE_DECISION_MADE, EntityType.VULNERABILITY, request.vulnerabilityId(),
                 Map.of("sessionId", request.sessionId(),
