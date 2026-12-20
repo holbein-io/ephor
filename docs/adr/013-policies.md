@@ -138,7 +138,9 @@ individual decisions made in a session.
 | `PATCH` | `/policies/{id}` | Change, enable or disable |
 | `DELETE` | `/policies/{id}` | Delete |
 
-Reading needs `VIEW_TRIAGE`, writing needs `MANAGE_TRIAGE`. No new permission.
+Reading needs `VIEW_TRIAGE`. Writing needs a new permission, `MANAGE_POLICIES`, held by Lead
+and Admin: a policy decides findings nobody looks at one by one, so it is not left to
+every analyst.
 
 ### Dashboard
 
