@@ -51,6 +51,8 @@ hidden behind flags; the git history keeps them.
 | Bulk plans | Replace | Become policies, see ADR-010 |
 | Remediation, SLAs, remediation comments | Shrink | A decision, an external issue reference, and "verified gone by scan" |
 | Escalations, My Items | Delete | A hand-off workflow with one triager |
+| User directory and assignment to a user | Delete | The Jira ticket carries the assignee |
+| Roles and permissions | Keep | Implemented with OIDC (ADR-012); unused roles cost nothing |
 | Licenses, SBOM explorer, SBOM diff, top packages | Delete | No decision ever came from them |
 | Package search, Unreported CVEs, package index | Delete | Not used |
 | SBOM ingestion and storage | Keep, reduced | Audits ask for SBOMs; direct download only, with retention |
@@ -105,8 +107,8 @@ release-please is configured with `bump-minor-pre-major`, so the release needs a
 
 ## Open questions
 
-- RBAC, notification settings and triage session metrics were not judged. The same usage
-  test applies.
+- Notification settings and triage session metrics were not judged. The same usage test
+  applies.
 - Whether the web dashboard becomes a read-only view for ITSEC, with new write features
   built only in ephor-tui, so nothing is built twice.
 
