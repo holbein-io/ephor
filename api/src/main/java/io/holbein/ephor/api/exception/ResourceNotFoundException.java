@@ -80,4 +80,12 @@ public class ResourceNotFoundException extends ApiException {
                 Map.of("remediationId", id)
         );
     }
+
+    public static ResourceNotFoundException policy(long id) {
+        return new ResourceNotFoundException(
+                ProblemType.POLICY_NOT_FOUND,
+                String.format("Policy with ID %d was not found", id),
+                Map.of("policyId", id)
+        );
+    }
 }

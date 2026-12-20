@@ -58,6 +58,67 @@ export interface WorkloadContainerStatus {
   name: string;
   image: string;
   status: string;
+  policy?: { id: number; name: string } | null;
+}
+
+export type PolicyEffect = 'accepted_risk' | 'false_positive';
+
+export interface PolicyMatch {
+  cve_id?: string[] | null;
+  package_name?: string[] | null;
+  severity?: string[] | null;
+  tier?: string[] | null;
+  fix_available?: boolean | null;
+  namespace?: string[] | null;
+  workload_labels?: Record<string, string> | null;
+  image?: string[] | null;
+}
+
+export interface PolicyWake {
+  kev_listed: boolean;
+  epss_at_least?: number | null;
+  fix_available: boolean;
+}
+
+export interface PolicyRequest {
+  name: string;
+  reason: string;
+  effect: PolicyEffect;
+  enabled: boolean;
+  match: PolicyMatch;
+  wake: PolicyWake;
+  expires_on?: string | null;
+}
+
+export interface Policy extends PolicyRequest {
+  id: number;
+  created_by?: string;
+  created_at: string;
+  updated_at: string;
+  decided_instances: number;
+}
+
+export interface PolicyDecision {
+  instance_id: number;
+  vulnerability_id: number;
+  cve_id: string;
+  package_name: string;
+  severity: string;
+  namespace: string;
+  workload: string;
+  container: string;
+}
+
+export interface PolicyDetail {
+  policy: Policy;
+  decisions: PolicyDecision[];
+}
+
+export interface PolicyPreview {
+  instances: number;
+  vulnerabilities: number;
+  workloads: number;
+  held_back: number;
 }
 
 export interface Comment {
@@ -160,7 +221,6 @@ export interface TriageSession {
   prep_notes?: string;
   preparations_count: number;
   decisions_count: number;
-  bulk_plans_count: number;
   session_duration_minutes?: number;
   prep_duration_minutes?: number;
   created_at: string;
@@ -200,7 +260,7 @@ export interface TriagePreparation {
   id?: number;
   session_id: number;
   vulnerability_id: number;
-  prep_status: 'pending' | 'reviewed' | 'flagged' | 'bulk_candidate' | 'needs_discussion';
+  prep_status: 'pending' | 'reviewed' | 'flagged' | 'needs_discussion';
   prep_notes?: string;
   priority_flag: 'low' | 'medium' | 'high' | 'critical';
   prep_by: string;
@@ -214,43 +274,6 @@ export interface TriagePreparation {
   primary_url?: string;
   fixed_version?: string;
   affected_workloads?: AffectedWorkload[];
-}
-
-export interface TriageBulkPlan {
-  id?: number;
-  session_id: number;
-  name: string;
-  description?: string;
-  filters: {
-    severity?: string[];
-    namespace?: string[];
-    scanner_type?: string[];
-    package_name?: string[];
-  };
-  estimated_count: number;
-  actual_count: number;
-  status: 'planned' | 'ready' | 'executed' | 'cancelled';
-  action: 'accept_risk' | 'escalate' | 'remediate' | 'false_positive';
-  metadata?: {
-    reason?: string;
-    assigned_to?: string;
-    target_date?: string;
-  };
-  created_during_prep: boolean;
-  executed_at?: string;
-  executed_by?: string;
-  created_at: string;
-}
-
-export interface TriageBulkOperation {
-  id?: number;
-  session_id: number;
-  bulk_plan_id: number;
-  vulnerability_ids: number[];
-  operation_type: string;
-  metadata?: any;
-  executed_by: string;
-  executed_at: string;
 }
 
 export interface Remediation {

@@ -3,6 +3,7 @@ package io.holbein.ephor.api.enrichment;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.holbein.ephor.api.repositories.VulnerabilityRepository;
+import io.holbein.ephor.api.service.PolicyService;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -43,6 +44,7 @@ public class EnrichmentService {
     private final VulnerabilityRepository vulnerabilityRepository;
     private final PlatformTransactionManager transactionManager;
     private final ClientHttpRequestFactory outboundRequestFactory;
+    private final PolicyService policyService;
 
     private RestClient restClient;
     private TransactionTemplate transactionTemplate;
@@ -62,6 +64,7 @@ public class EnrichmentService {
     public void refresh() {
         refreshKev();
         refreshEpss();
+        policyService.evaluateAll();
     }
 
     /** CISA KEV catalog -> set kev_listed/kev_date_added; clear rows that dropped out. */

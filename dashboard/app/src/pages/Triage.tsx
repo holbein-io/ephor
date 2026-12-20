@@ -2,23 +2,19 @@ import { useCallback, useState } from 'react';
 import { TriageSessionManager } from '../components/triage/TriageSessionManager';
 import { TriagePreparation } from '../components/triage/TriagePreparation';
 import { TriageDecisionMaker } from '../components/triage/TriageDecisionMaker';
-import { TriageBulkOperations } from '../components/triage/TriageBulkOperations';
 import { TriageSessionReview } from '../components/triage/TriageSessionReview';
 import { TriageWorkflowStepper } from '../components/triage/TriageWorkflowStepper';
 import { DeleteSessionDialog } from '../components/triage/DeleteSessionDialog';
 import {
   useTriageSessions,
   useTriagePreparations,
-  useTriageBulkPlans,
   useTriageDecisions,
   useCreateTriageSession,
   useDeleteTriageSession,
   useUpdateSessionStatus,
   useCreateTriagePreparation,
   useDeleteTriagePreparation,
-  useCreateTriageDecision,
-  useCreateTriageBulkPlan,
-  useExecuteBulkPlan
+  useCreateTriageDecision
 } from '../hooks/useTriageData';
 import { useTriageState } from '../hooks/useTriageState';
 import { useUser } from '../contexts/UserContext';
@@ -36,7 +32,6 @@ export function Triage() {
     state.currentSession?.id,
     !!state.currentSession && ['PREPARING', 'ACTIVE', 'COMPLETED'].includes(state.currentSession.status)
   );
-  const { data: bulkPlans, isLoading: bulkPlansLoading } = useTriageBulkPlans(state.currentSession?.id);
   const { data: decisions, isLoading: decisionsLoading } = useTriageDecisions(state.currentSession?.id);
 
   const createSessionMutation = useCreateTriageSession((session) => {
@@ -54,8 +49,6 @@ export function Triage() {
   const createPreparationMutation = useCreateTriagePreparation();
   const deletePreparationMutation = useDeleteTriagePreparation();
   const createDecisionMutation = useCreateTriageDecision();
-  const createBulkPlanMutation = useCreateTriageBulkPlan();
-  const executeBulkPlanMutation = useExecuteBulkPlan();
 
   const handleSelectSession = useCallback((session: TriageSession) => {
     dispatch({ type: 'SET_CURRENT_SESSION', payload: session });
@@ -96,20 +89,6 @@ export function Triage() {
   const handleRemoveFromSession = useCallback((preparationId: number) => {
     deletePreparationMutation.mutate(preparationId);
   }, [deletePreparationMutation]);
-
-  const handleCreateBulkPlan = useCallback((plan: any) => {
-    if (!state.currentSession) return;
-    createBulkPlanMutation.mutate({
-      session_id: state.currentSession.id,
-      created_by: state.prepLead || 'System',
-      ...plan
-    });
-  }, [state.currentSession, state.prepLead, createBulkPlanMutation]);
-
-  const handleExecuteBulkPlan = useCallback((planId: number) => {
-    if (!state.currentSession) return;
-    executeBulkPlanMutation.mutate({ sessionId: state.currentSession.id, planId });
-  }, [state.currentSession, executeBulkPlanMutation]);
 
   const handleStartSession = useCallback(() => {
     if (!state.currentSession) return;
@@ -215,16 +194,6 @@ export function Triage() {
                 onRemoveFromSession={handleRemoveFromSession}
                 maximized={prepMaximized}
                 onToggleMaximize={() => setPrepMaximized(prev => !prev)}
-              />
-            )}
-
-            {state.currentSession.status !== 'COMPLETED' && (
-              <TriageBulkOperations
-                bulkPlans={bulkPlans}
-                isLoading={bulkPlansLoading}
-                sessionId={state.currentSession.id}
-                onCreatePlan={handleCreateBulkPlan}
-                onExecutePlan={handleExecuteBulkPlan}
               />
             )}
 

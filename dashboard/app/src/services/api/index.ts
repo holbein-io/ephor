@@ -8,3 +8,4 @@ export { authService } from './auth.service';
 export { auditService } from './audit.service';
 export { usersService } from './users.service';
 export { sbomService } from './sbom.service';
+export { policiesService } from './policies.service';

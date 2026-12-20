@@ -17,14 +17,6 @@ export function useTriagePreparations(sessionId: number | undefined, enabled = f
   });
 }
 
-export function useTriageBulkPlans(sessionId: number | undefined) {
-  return useQuery({
-    queryKey: ['triage-bulk-plans', sessionId],
-    queryFn: () => triageService.getSessionBulkPlans(sessionId!),
-    enabled: !!sessionId
-  });
-}
-
 export function useTriageSessionMetrics(sessionId: number | undefined, enabled = false) {
   return useQuery({
     queryKey: ['triage-session-metrics', sessionId],
@@ -97,7 +89,6 @@ export function useDeleteTriageSession(onSessionDeleted?: (sessionId: number) =>
     onSuccess: (sessionId) => {
       queryClient.invalidateQueries({ queryKey: ['enhanced-triage-sessions'] });
       queryClient.removeQueries({ queryKey: ['triage-preparations', sessionId] });
-      queryClient.removeQueries({ queryKey: ['triage-bulk-plans', sessionId] });
       queryClient.removeQueries({ queryKey: ['triage-decisions', sessionId] });
       queryClient.removeQueries({ queryKey: ['triage-session-metrics', sessionId] });
       onSessionDeleted?.(sessionId);
@@ -130,38 +121,6 @@ export function useDeleteTriagePreparation() {
     mutationFn: (preparationId: number) => triageService.deletePreparation(preparationId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['triage-preparations'] });
-    }
-  });
-}
-
-export function useCreateTriageBulkPlan() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (planData: {
-      session_id: number;
-      name: string;
-      description?: string;
-      filters: any;
-      action: string;
-      metadata?: any;
-      created_by: string;
-    }) => triageService.createBulkPlan(planData as any),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['triage-bulk-plans'] });
-    }
-  });
-}
-
-export function useExecuteBulkPlan() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: ({ planId, executedBy = 'System' }: { sessionId?: number; planId: number; executedBy?: string }) =>
-      triageService.executeBulkPlan(planId, executedBy),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['triage-bulk-plans'] });
-      queryClient.invalidateQueries({ queryKey: ['triage-decisions'] });
     }
   });
 }

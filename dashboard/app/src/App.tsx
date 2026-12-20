@@ -8,6 +8,7 @@ import { Vulnerabilities } from './pages/Vulnerabilities';
 import { VulnerabilityDetail } from './pages/VulnerabilityDetail';
 import { Triage } from './pages/Triage';
 import { Inventory } from './pages/Inventory';
+import { Policies } from './pages/Policies';
 import { UserProvider } from './contexts/UserContext';
 import { UserDirectoryProvider } from './contexts/UserDirectoryContext';
 import { VulnerabilityListProvider } from './contexts/VulnerabilityListContext';
@@ -37,6 +38,7 @@ function App() {
                 <Route path="/vulnerabilities/:id" element={<VulnerabilityDetail />} />
                 <Route path="/triage" element={<Triage />} />
                 <Route path="/inventory" element={<Inventory />} />
+                <Route path="/policies" element={<Policies />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </Layout>

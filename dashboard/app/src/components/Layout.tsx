@@ -19,6 +19,7 @@ const navigation: NavItem[] = [
   { name: 'Vulnerabilities', href: '/vulnerabilities', badgeKey: 'criticalHigh' },
   { name: 'Inventory', href: '/inventory' },
   { name: 'Triage', href: '/triage' },
+  { name: 'Policies', href: '/policies' },
 ];
 
 export function Layout({ children }: LayoutProps) {

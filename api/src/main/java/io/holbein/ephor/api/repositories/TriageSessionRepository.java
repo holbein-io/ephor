@@ -39,7 +39,6 @@ public interface TriageSessionRepository extends JpaRepository<TriageSession, Lo
     @Query("SELECT DISTINCT ts FROM TriageSession ts " +
             "LEFT JOIN FETCH ts.decisions " +
             "LEFT JOIN FETCH ts.preparations " +
-            "LEFT JOIN FETCH ts.bulkPlans " +
             "WHERE ts.id = :id")
     Optional<TriageSession> findByIdWithAllRelations(@Param("id") Long id);
 
@@ -80,48 +79,6 @@ public interface TriageSessionRepository extends JpaRepository<TriageSession, Lo
     long countDecisionsBySessionId(@Param("sessionId") Long sessionId);
 
     Optional<TriageSession> getTriageSessionsById(Long id);
-
-    // Session metrics projection interface
-    interface SessionMetrics {
-        Long getId();
-
-        String getStatus();
-
-        Long getDecisionsMade();
-
-        Long getPreparationsCount();
-
-        Long getNeedsRemediation();
-
-        Long getAcceptedRisk();
-
-        Long getFalsePositive();
-
-        Long getBulkPlansCount();
-
-        Long getBulkPlansExecuted();
-    }
-
-    // Get session metrics using native query
-    @Query(value = """
-            SELECT
-                ts.id,
-                ts.status,
-                COUNT(DISTINCT td.id) as decisions_made,
-                COUNT(DISTINCT tp.id) as preparations_count,
-                COUNT(DISTINCT CASE WHEN td.decision = 'needs_remediation' THEN td.id END) as needs_remediation,
-                COUNT(DISTINCT CASE WHEN td.decision = 'accepted_risk' THEN td.id END) as accepted_risk,
-                COUNT(DISTINCT CASE WHEN td.decision = 'false_positive' THEN td.id END) as false_positive,
-                COUNT(DISTINCT tbp.id) as bulk_plans_count,
-                COUNT(DISTINCT CASE WHEN tbp.executed = true THEN tbp.id END) as bulk_plans_executed
-            FROM triage_sessions ts
-            LEFT JOIN triage_decisions td ON ts.id = td.session_id
-            LEFT JOIN triage_preparations tp ON ts.id = tp.session_id
-            LEFT JOIN triage_bulk_plans tbp ON ts.id = tbp.session_id
-            WHERE ts.id = :sessionId
-            GROUP BY ts.id
-            """, nativeQuery = true)
-    Optional<SessionMetrics> getSessionMetrics(@Param("sessionId") Long sessionId);
 
     // Check if session exists and is in specific status
     boolean existsByIdAndStatus(Long id, SessionStatus status);

@@ -70,7 +70,9 @@ public class VulnerabilitiesService {
                                     vi.getId(),
                                     vi.getContainer().getName(),
                                     imageReference(vi.getContainer()),
-                                    statusName(vi)))
+                                    statusName(vi),
+                                    vi.getPolicy() == null ? null : new VulnerabilityDetailResponse.PolicyRef(
+                                            vi.getPolicy().getId(), vi.getPolicy().getName())))
                             .toList();
                     Set<String> workloadStatuses = new LinkedHashSet<>();
                     containers.forEach(c -> workloadStatuses.add(c.status()));

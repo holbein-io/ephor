@@ -29,6 +29,7 @@ public class PriorityTiers {
     private final List<PriorityRuleResponse> rules = new ArrayList<>();
     private final EpssMissing epssMissing;
     private final String caseSql;
+    private final String instanceCaseSql;
 
     public PriorityTiers(PrioritizationProperties properties, EnrichmentProperties enrichment) {
         this.epssMissing = properties.getEpssMissing();
@@ -40,10 +41,7 @@ public class PriorityTiers {
             log.warn("ephor.enrichment.epss-threshold is ignored because ephor.prioritization.tiers is set");
         }
 
-        StringBuilder sql = new StringBuilder("""
-                CASE
-                    WHEN NOT COALESCE(BOOL_OR(vi.status IN ('open', 'triaged')), false) THEN 3
-                """);
+        StringBuilder sql = new StringBuilder();
         Tier previous = null;
         for (int i = 0; i < tiers.size(); i++) {
             String path = "ephor.prioritization.tiers[" + i + "]";
@@ -60,13 +58,23 @@ public class PriorityTiers {
             sql.append("    WHEN ").append(when.sql()).append(" THEN ").append(tier.ordinal()).append('\n');
             rules.add(new PriorityRuleResponse(tier.name(), when.text()));
         }
-        this.caseSql = sql.append("    ELSE 3\nEND").toString();
+        sql.append("    ELSE 3\nEND");
+        this.caseSql = """
+                CASE
+                    WHEN NOT COALESCE(BOOL_OR(vi.status IN ('open', 'triaged')), false) THEN 3
+                """ + sql;
+        this.instanceCaseSql = "CASE\n" + sql;
 
         rules.forEach(rule -> log.info("Priority tier {}: deployed AND {}", rule.tier(), rule.condition()));
     }
 
     public String caseSql() {
         return caseSql;
+    }
+
+    /** The tier a vulnerability has while deployed, usable per row without {@code GROUP BY}. */
+    public String instanceCaseSql() {
+        return instanceCaseSql;
     }
 
     public void bind(Query query) {

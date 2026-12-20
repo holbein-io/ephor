@@ -29,9 +29,6 @@ public record SessionResponse(
         @Schema(description = "Count of decisions made in this session")
         int decisionsCount,
 
-        @Schema(description = "Count of bulk plans in this session")
-        int bulkPlansCount,
-
         Instant createdAt,
         Instant updatedAt,
 

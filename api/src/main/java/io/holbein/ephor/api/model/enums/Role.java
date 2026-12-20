@@ -25,6 +25,7 @@ public enum Role {
             Permission.MANAGE_TRIAGE,
             Permission.VIEW_REMEDIATIONS,
             Permission.MANAGE_REMEDIATIONS,
+            Permission.MANAGE_POLICIES,
             Permission.VIEW_ADMIN
     )),
     ADMIN("ephor-admins", Set.of(Permission.values())),

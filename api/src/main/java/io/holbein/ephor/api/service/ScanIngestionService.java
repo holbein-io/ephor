@@ -23,6 +23,7 @@ public class ScanIngestionService {
     private final ScanRecordService scanRecordService;
     private final WorkloadIngestionService workloadIngestionService;
     private final RemediationService remediationService;
+    private final PolicyService policyService;
     private final RetryTemplate ingestRetryTemplate;
 
     public ScanIngestResponse ingestScan(ScanIngestRequest request) {
@@ -66,6 +67,13 @@ public class ScanIngestionService {
         }
 
         remediationService.autoCompleteRemediationsForVulnerabilities(allAutoResolvedVulnIds);
+
+        try {
+            policyService.evaluateNamespace(request.getNamespace());
+        } catch (Exception e) {
+            log.error("Policy evaluation failed for namespace {} (scan {}); the next evaluation catches up",
+                    request.getNamespace(), scanId, e);
+        }
 
         int workloadCount = request.getWorkloads().size();
         if (failedWorkloads > 0) {

@@ -5,5 +5,6 @@ public enum EntityType {
     // Escalations were removed in 1.0; the audit log and old comments still name them.
     ESCALATION,
     REMEDIATION,
-    TRIAGE_SESSION
+    TRIAGE_SESSION,
+    POLICY
 }

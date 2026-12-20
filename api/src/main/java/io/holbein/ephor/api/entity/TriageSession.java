@@ -77,10 +77,6 @@ public class TriageSession {
     @OneToMany(mappedBy = "triageSession", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<TriagePreparation> preparations = new ArrayList<>();
 
-    @Builder.Default
-    @OneToMany(mappedBy = "triageSession", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<TriageBulkPlan> bulkPlans = new ArrayList<>();
-
     @OneToOne(mappedBy = "triageSession", cascade = CascadeType.ALL, orphanRemoval = true)
     private TriageSessionMetrics metrics;
 

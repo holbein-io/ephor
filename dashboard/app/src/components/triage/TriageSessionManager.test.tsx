@@ -10,7 +10,6 @@ const session: TriageSession = {
   status: 'COMPLETED',
   preparations_count: 4,
   decisions_count: 3,
-  bulk_plans_count: 1,
   created_at: '2026-11-10T09:00:00Z',
 };
 
@@ -49,7 +48,7 @@ describe('DeleteSessionDialog', () => {
     );
 
     const dialog = screen.getByRole('dialog');
-    expect(dialog).toHaveTextContent(/4 prepared vulnerabilities, 3 decisions and 1 bulk plan\./);
+    expect(dialog).toHaveTextContent(/4 prepared vulnerabilities and 3 decisions\./);
     expect(dialog).toHaveTextContent(/remediations created from them are kept/);
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete session' }));

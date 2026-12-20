@@ -22,7 +22,6 @@ interface DeleteSessionDialogProps {
 export function DeleteSessionDialog({ session, isPending, error, onConfirm, onClose }: DeleteSessionDialogProps) {
   const decisions = session?.decisions_count || 0;
   const preparations = session?.preparations_count || 0;
-  const bulkPlans = session?.bulk_plans_count || 0;
 
   return (
     <Dialog open={!!session} onOpenChange={(open) => { if (!open && !isPending) onClose(); }}>
@@ -37,9 +36,8 @@ export function DeleteSessionDialog({ session, isPending, error, onConfirm, onCl
               <>
                 The session from <span className="text-text-primary font-medium">{formatDateOnly(session.session_date)}</span>
                 {' '}will be permanently removed, together with its{' '}
-                <span className="font-mono">{preparations}</span> prepared vulnerabilit{preparations === 1 ? 'y' : 'ies'},{' '}
-                <span className="font-mono">{decisions}</span> decision{decisions === 1 ? '' : 's'} and{' '}
-                <span className="font-mono">{bulkPlans}</span> bulk plan{bulkPlans === 1 ? '' : 's'}.
+                <span className="font-mono">{preparations}</span> prepared vulnerabilit{preparations === 1 ? 'y' : 'ies'} and{' '}
+                <span className="font-mono">{decisions}</span> decision{decisions === 1 ? '' : 's'}.
               </>
             )}
           </DialogDescription>

@@ -73,5 +73,17 @@
                  splitStatements="false"
                  stripComments="false"/>
     </changeSet>
+    <changeSet id="011-policies" author="ephor">
+        <sqlFile path="011_policies.sql"
+                 relativeToChangelogFile="true"
+                 splitStatements="false"
+                 stripComments="false"/>
+    </changeSet>
+    <changeSet id="012-drop-bulk-plans" author="ephor">
+        <sqlFile path="012_drop_bulk_plans.sql"
+                 relativeToChangelogFile="true"
+                 splitStatements="false"
+                 stripComments="false"/>
+    </changeSet>
 
 </databaseChangeLog>

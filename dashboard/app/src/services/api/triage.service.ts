@@ -3,7 +3,6 @@ import {
   TriageSession,
   TriageDecision,
   TriagePreparation,
-  TriageBulkPlan,
   Vulnerability
 } from '../../types';
 
@@ -95,24 +94,6 @@ export const triageService = {
 
   async deletePreparation(id: number): Promise<{ message: string }> {
     return apiClient.delete(`/triage/preparations/${id}`);
-  },
-
-  async createBulkPlan(plan: Omit<TriageBulkPlan, 'id' | 'created_at'>): Promise<{
-    id: number;
-    message: string;
-  }> {
-    return apiClient.post('/triage/bulk-plans', plan);
-  },
-
-  async getSessionBulkPlans(sessionId: number): Promise<TriageBulkPlan[]> {
-    return apiClient.get(`/triage/sessions/${sessionId}/bulk-plans`);
-  },
-
-  async executeBulkPlan(
-    planId: number,
-    executedBy: string
-  ): Promise<{ affected: number; message: string }> {
-    return apiClient.post(`/triage/bulk-plans/${planId}/execute`, { executedBy });
   },
 
   async getSessionMetrics(sessionId: number): Promise<TriageSessionMetrics> {

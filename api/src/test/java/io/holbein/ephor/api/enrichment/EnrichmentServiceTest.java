@@ -20,7 +20,7 @@ class EnrichmentServiceTest {
 
     private final VulnerabilityRepository repository = mock(VulnerabilityRepository.class);
     private final EnrichmentService service =
-            new EnrichmentService(new EnrichmentProperties(), repository, null, null);
+            new EnrichmentService(new EnrichmentProperties(), repository, null, null, null);
 
     @Test
     void parsesTrackedRows_andReturnsMatchCount() {
