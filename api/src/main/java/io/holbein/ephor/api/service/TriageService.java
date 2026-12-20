@@ -298,8 +298,8 @@ public class TriageService {
                             (String) row[6],
                             (String) row[7],
                             (String) row[8],
-                            row[9] != null ? ((Timestamp) row[9]).toInstant() : null,
-                            row[10] != null ? ((Timestamp) row[10]).toInstant() : null,
+                            toInstant(row[9]),
+                            toInstant(row[10]),
                             ((Number) row[11]).intValue(),
                             workloadsByVuln.getOrDefault(vulnId, List.of())
                     );
@@ -641,6 +641,16 @@ public class TriageService {
             case accept_risk -> DecisionStatus.accepted_risk;
             case false_positive -> DecisionStatus.false_positive;
             case needs_remediation -> DecisionStatus.needs_remediation;
+        };
+    }
+
+    // Hibernate 7 returns Instant from native queries, Hibernate 6 returned Timestamp.
+    private static Instant toInstant(Object value) {
+        return switch (value) {
+            case null -> null;
+            case Instant instant -> instant;
+            case Timestamp timestamp -> timestamp.toInstant();
+            default -> throw new IllegalArgumentException("Cannot convert " + value.getClass() + " to Instant");
         };
     }
 }
