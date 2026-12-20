@@ -52,14 +52,6 @@
       "groups": ["/ephor-viewers"]
     },
     {
-      "username": "service-account-ephor-admin",
-      "enabled": true,
-      "serviceAccountClientId": "ephor-admin",
-      "clientRoles": {
-        "realm-management": ["view-users", "query-users", "query-groups"]
-      }
-    },
-    {
       "username": "service-account-ephor-scanner",
       "enabled": true,
       "serviceAccountClientId": "ephor-scanner",
@@ -208,34 +200,6 @@
           "consentRequired": false,
           "config": {
             "included.client.audience": "ephor-app",
-            "id.token.claim": "true",
-            "access.token.claim": "true"
-          }
-        }
-      ]
-    },
-    {
-      "clientId": "ephor-admin",
-      "name": "Ephor Admin Service Account",
-      "enabled": true,
-      "publicClient": false,
-      "secret": "ephor-admin-secret",
-      "serviceAccountsEnabled": true,
-      "standardFlowEnabled": false,
-      "directAccessGrantsEnabled": false,
-      "protocol": "openid-connect",
-      "defaultClientScopes": ["openid", "email", "profile"],
-      "fullScopeAllowed": true,
-      "protocolMappers": [
-        {
-          "name": "client-roles",
-          "protocol": "openid-connect",
-          "protocolMapper": "oidc-usermodel-client-role-mapper",
-          "config": {
-            "usermodel.clientRoleMapping.clientId": "realm-management",
-            "claim.name": "resource_access.realm-management.roles",
-            "jsonType.label": "String",
-            "multivalued": "true",
             "id.token.claim": "true",
             "access.token.claim": "true"
           }
