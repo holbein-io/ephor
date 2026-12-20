@@ -82,6 +82,12 @@ The scanner supports two methods for client credentials:
   Checked against Entra: the token is the same as with a secret (issuer, audience,
   `roles`), so the API cannot and need not tell the two apart.
 
+Checked with the scanner's own token code, RSA certificate, assertion signed `RS256` with
+an `x5t` header: Entra issues the token with a secret and with the certificate, and
+Keycloak (client set to "Signed JWT") does too, followed by an accepted ingest. EC keys
+are covered by unit tests only. Microsoft's documentation recommends `PS256` and
+`x5t#S256`; neither is implemented.
+
 The assertion's audience is the provider's token endpoint. It is configurable, for
 installations that reach the provider through a gateway under a different URL.
 
