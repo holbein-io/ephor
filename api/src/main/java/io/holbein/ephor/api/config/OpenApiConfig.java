@@ -4,6 +4,7 @@ import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Contact;
 import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.info.License;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -11,12 +12,12 @@ import org.springframework.context.annotation.Configuration;
 public class OpenApiConfig {
 
     @Bean
-    public OpenAPI openAPI() {
+    public OpenAPI openAPI(@Value("${spring.application.version:unknown}") String version) {
         return new OpenAPI()
                 .info(new Info()
                         .title("Ephor API")
                         .description("Vulnerability management platform for Kubernetes environments")
-                        .version("0.0.1-SNAPSHOT")
+                        .version(version)
                         .license(new License()
                                 .name("AGPL-3.0-only")
                                 .url("https://www.gnu.org/licenses/agpl-3.0.html"))

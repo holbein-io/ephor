@@ -62,14 +62,8 @@ public class VulnerabilitiesController {
     @ResponseStatus(HttpStatus.CREATED)
     public Map<String, Object> addComment(
             @PathVariable long id,
-            @Valid @RequestBody CommentRequest request,
-            @RequestHeader(value = "X-Forwarded-User", required = false) String forwardedUser,
-            @RequestHeader(value = "X-Forwarded-Preferred-Username", required = false) String preferredUsername) {
-
-        String defaultAuthor = preferredUsername != null ? preferredUsername :
-                (forwardedUser != null ? forwardedUser : "anonymous");
-
-        Comment comment = vulnerabilitiesService.addComment(id, request, defaultAuthor);
+            @Valid @RequestBody CommentRequest request) {
+        Comment comment = vulnerabilitiesService.addComment(id, request);
         if (comment == null) {
             throw ResourceNotFoundException.vulnerability(id);
         }

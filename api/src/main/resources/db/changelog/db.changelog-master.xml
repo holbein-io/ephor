@@ -60,4 +60,11 @@
                  stripComments="false"/>
     </changeSet>
 
+    <changeSet id="009-comment-entity-backfill" author="ephor">
+        <sqlFile path="009_comment_entity_backfill.sql"
+                 relativeToChangelogFile="true"
+                 splitStatements="false"
+                 stripComments="false"/>
+    </changeSet>
+
 </databaseChangeLog>

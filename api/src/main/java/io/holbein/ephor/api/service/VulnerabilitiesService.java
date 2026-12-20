@@ -9,6 +9,7 @@ import io.holbein.ephor.api.entity.VulnerabilityInstance.InstanceStatus;
 import io.holbein.ephor.api.entity.Workload;
 import io.holbein.ephor.api.entity.WorkloadLabel;
 import io.holbein.ephor.api.exception.ResourceNotFoundException;
+import io.holbein.ephor.api.model.enums.EntityType;
 import io.holbein.ephor.api.repositories.CommentRepository;
 import io.holbein.ephor.api.repositories.TriageDecisionRepository;
 import io.holbein.ephor.api.repositories.VulnerabilityInstanceRepository;
@@ -161,21 +162,20 @@ public class VulnerabilitiesService {
     }
 
     public List<Comment> getCommentsByVulnerabilityId(long vulnerabilityId) {
-        return commentRepository.findByVulnerabilityIdOrderByCreatedAtDesc(vulnerabilityId);
+        return commentRepository.findByEntityTypeAndEntityIdOrderByCreatedAtDesc(EntityType.VULNERABILITY, vulnerabilityId);
     }
 
     @Transactional
-    public Comment addComment(long vulnerabilityId, CommentRequest request, String defaultAuthor) {
+    public Comment addComment(long vulnerabilityId, CommentRequest request) {
         Vulnerability vulnerability = vulnerabilityRepository.getVulnerabilityById(vulnerabilityId);
         if (vulnerability == null) {
             return null;
         }
 
-        String author = request.getAuthor() != null ? request.getAuthor() : defaultAuthor;
-
         Comment comment = Comment.builder()
                 .vulnerability(vulnerability)
-                .createdBy(author)
+                .entityType(EntityType.VULNERABILITY)
+                .entityId(vulnerabilityId)
                 .body(request.getComment())
                 .commentType(request.getCommentType())
                 .build();
@@ -185,7 +185,7 @@ public class VulnerabilitiesService {
 
     @Transactional
     public boolean deleteComment(long commentId, long vulnerabilityId) {
-        Optional<Comment> comment = commentRepository.findByIdAndVulnerabilityId(commentId, vulnerabilityId);
+        Optional<Comment> comment = commentRepository.findByIdAndEntityTypeAndEntityId(commentId, EntityType.VULNERABILITY, vulnerabilityId);
         if (comment.isEmpty()) {
             return false;
         }

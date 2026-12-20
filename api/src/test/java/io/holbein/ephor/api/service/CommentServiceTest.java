@@ -155,7 +155,7 @@ class CommentServiceTest extends BaseIntegrationTest {
         CommentRequest request = new CommentRequest();
         request.setComment("Alice's comment");
         request.setCommentType(CommentType.triage);
-        Comment comment = vulnerabilitiesService.addComment(vulnerability.getId(), request, "alice");
+        Comment comment = vulnerabilitiesService.addComment(vulnerability.getId(), request);
 
         setUser("bob", List.of("ephor-analysts"));
         assertThatThrownBy(() -> vulnerabilitiesService.deleteComment(comment.getId(), vulnerability.getId()))
@@ -163,6 +163,34 @@ class CommentServiceTest extends BaseIntegrationTest {
 
         setUser("alice", List.of("ephor-analysts"));
         assertThat(vulnerabilitiesService.deleteComment(comment.getId(), vulnerability.getId())).isTrue();
+    }
+
+    @Test
+    void vulnerabilityComments_areSharedByBothEndpointFamilies() {
+        Vulnerability vulnerability = vulnerabilityRepository.save(Vulnerability.builder()
+                .cveId("CVE-2025-3001")
+                .packageName("openssl")
+                .packageVersion("3.0.0")
+                .severity(SeverityLevel.HIGH)
+                .scannerType("trivy")
+                .build());
+        long id = vulnerability.getId();
+        setUser("alice", List.of("ephor-analysts"));
+        CommentRequest request = new CommentRequest();
+        request.setComment("From the detail page");
+        request.setCommentType(CommentType.triage);
+        Comment fromDetailPage = vulnerabilitiesService.addComment(id, request);
+        Comment generic = commentService.addComment(EntityType.VULNERABILITY, id, "From the comment API");
+
+        assertThat(commentService.getComments(EntityType.VULNERABILITY, id))
+                .extracting(Comment::getId).containsExactly(fromDetailPage.getId(), generic.getId());
+        assertThat(vulnerabilitiesService.getCommentsByVulnerabilityId(id))
+                .extracting(Comment::getId).containsExactly(generic.getId(), fromDetailPage.getId());
+
+        assertThat(commentService.updateComment(fromDetailPage.getId(), "Edited").getBody()).isEqualTo("Edited");
+        assertThat(vulnerabilitiesService.deleteComment(generic.getId(), id)).isTrue();
+        commentService.deleteComment(fromDetailPage.getId());
+        assertThat(commentService.getComments(EntityType.VULNERABILITY, id)).isEmpty();
     }
 
     @Test

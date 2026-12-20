@@ -10,29 +10,8 @@
 ##
 ## Keycloak admin console: http://localhost:8180/admin (admin / admin)
 ##
-## --- MANUAL SETUP REQUIRED (one-time after first `docker compose up`) ---
-##
-## 1. Assign service account roles for Keycloak user sync:
-##    Keycloak Admin -> ephor realm -> Clients -> ephor-admin -> Service account roles
-##    Assign these realm-management roles:
-##      - view-users
-##      - manage-users
-##      - query-users
-##      - query-groups
-##      - query-realms
-##
-## 2. Add a protocol mapper so the service account token includes admin roles:
-##    Keycloak Admin -> ephor realm -> Clients -> ephor-admin -> Client scopes tab
-##    Click "ephor-admin-dedicated" -> Configure a new mapper -> User Client Role
-##    Settings:
-##      - Name: client-roles
-##      - Client ID: realm-management
-##      - Token Claim Name: resource_access.realm-management.roles
-##      - Add to ID token: ON
-##      - Add to access token: ON
-##
-## After completing both steps, restart the API:
-##   docker compose -f docker-compose.yml -f docker-compose.oauth2.yml restart api
+## The Keycloak user sync needs no setup. If the API starts before Keycloak is up, the
+## first sync fails and the next one runs 15 minutes later; restart the API to sync at once.
 
 services:
 
