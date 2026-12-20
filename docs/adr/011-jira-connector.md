@@ -43,7 +43,7 @@ configuration.
 - **Repeatable**: Ephor stores the issue key with the decision. An export creates the
   issue once and updates it when the decision changes. The Ephor decision id is written
   to the issue as an issue property, so the link can be recovered from the Jira side.
-- **Fields**: project, issue type and the field mapping are configuration per target.
+- **Fields**: project, issue type and constant field values are configuration per target.
 - **Failure**: an export that fails does not block or undo the decision in Ephor. It is
   recorded and retried, except after a quota response.
 - **Behind a small internal interface**, so a second kind of target can be added without
@@ -55,27 +55,61 @@ ephor:
     jira:
       targets:
         - name: itsec
-          records: triage-decisions
+          records: triage-decisions, policies
           api-url: https://gateway.example.com/jira
-          auth: oauth2-client-credentials
+          auth:
+            mode: oauth2-client-credentials
           project: SEC
           issue-type: Vulnerability
         - name: remediation
           records: remediations
           api-url: https://jira.example.com/rest/api/2
-          auth: bearer
+          auth:
+            mode: bearer
           project: OPS
           issue-type: Task
 ```
+
+### What becomes an issue
+
+| Record | Issue | Updated when |
+|--------|-------|--------------|
+| `triage-decisions` | One per vulnerability (CVE and package), created at its first decision in a triage session | A later decision on the same vulnerability; a remediation of it is verified or closed |
+| `policies` | One per policy (ADR-013), not one per finding it decides | The policy is changed, disabled or deleted |
+| `remediations` | One per remediation | It is verified gone by a scan, or closed by a new decision |
+
+A status changed by hand on the finding page is not exported: it has no decision record
+and no reason.
+
+### What Ephor does in Jira
+
+Create the issue, update summary and description when the record changes, and add a
+comment that says what changed. Ephor does not move an issue through its workflow and does
+not read issue status back.
+
+Ephor builds summary and description. A target adds `labels` and `fields`, a map of
+constant values for fields the project requires. They are sent when the issue is created
+and not on updates, because a field may be missing from the project's edit screen.
+
+### Export queue
+
+A record is saved first and exported afterwards. Each record and target has one row in
+`exports` with the issue key, the state (`pending`, `exported`, `failed`), the last error
+and the comments still to send.
+
+- A network error or a `5xx` is retried with growing delays, at most every six hours.
+- A `429` stops the target until the interval the response states.
+- Any other `4xx` marks the export `failed`. It points to configuration, so it waits for a
+  retry by hand.
+- Records decided before the connector was switched on are not exported by themselves.
+  `POST /exports/backfill` queues them once.
 
 The client code of `jira-mcp-server` is the starting point.
 
 ## Open questions
 
-- The field mapping, and which decision changes move the issue through its workflow.
-  Both depend on how the target projects are configured.
-- Whether Ephor reads issue status back from Jira. "Verified gone by scan" (ADR-009) does
-  not need it.
+- The values each target needs in `fields`. They depend on the target projects.
+- Workflow transitions and reading issue status back. Both are left out until needed.
 
 ## Out of scope
 
