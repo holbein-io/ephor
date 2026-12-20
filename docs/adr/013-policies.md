@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted - Not implemented
+Accepted - Implemented
 
 ## Date
 
@@ -67,7 +67,9 @@ vulnerability shows as `mixed`. The other namespace may hold vendor services, wh
 decision differs or has to come from the vendor.
 
 A policy only touches instances with status `open`. It never changes an instance that is
-resolved, or that carries an individual decision. An individual decision always wins.
+resolved, or that carries an individual decision. An individual decision always wins:
+changing the status of a finding by hand removes the policy from its instances. Setting it
+back to `open` by hand does not exempt it; the next evaluation applies the policy again.
 
 ### Guardrail
 
@@ -118,6 +120,13 @@ Policies are evaluated with set-based statements, not row by row:
 | Policy created, changed, enabled, disabled or deleted | That policy |
 | Daily | Expiry dates |
 
+A fixed version is learned from a scan. It reaches the instances in other namespaces at
+their next scan, or at the daily evaluation.
+
+After an evaluation that changed 1,000 instances or more, the table statistics are
+refreshed (`ANALYZE`). Without it the next evaluation is planned on the numbers from
+before the change and took 43 seconds instead of under 3 in the measurement below.
+
 ### Record
 
 Creating, changing, disabling and deleting a policy is written to the audit log with the
@@ -132,10 +141,10 @@ individual decisions made in a session.
 | Method | Path | Purpose |
 |--------|------|---------|
 | `GET` | `/policies` | List, with the number of instances each one currently decides |
-| `POST` | `/policies/preview` | Count the instances and workloads a match would cover, without saving |
+| `POST` | `/policies/preview` | Count what a policy would decide, and the P0 and P1 matches the guardrail holds back, without saving |
 | `POST` | `/policies` | Create |
 | `GET` | `/policies/{id}` | One policy and what it decides |
-| `PATCH` | `/policies/{id}` | Change, enable or disable |
+| `PUT` | `/policies/{id}` | Replace; also enables and disables |
 | `DELETE` | `/policies/{id}` | Delete |
 
 Reading needs `VIEW_TRIAGE`. Writing needs a new permission, `MANAGE_POLICIES`, held by Lead
@@ -175,8 +184,10 @@ ADR-001 is superseded.
 **Negative / risks**
 - A broad policy hides findings. Mitigations: the guardrail, exact values only, the
   preview, the match count in the list, the audit log.
-- Evaluation adds work to scan ingestion and to the enrichment refresh. It has to stay
-  set-based, and needs measuring on production-sized data.
+- Evaluation adds work to scan ingestion and to the enrichment refresh. Measured on
+  300,000 instances in 2,000 workloads with five policies: creating or changing a policy
+  takes 0.7 to 3.5 seconds (the largest decides 100,000 instances), and a scan ingestion
+  with its evaluation 0.1 to 0.2 seconds.
 - Wake conditions depend on fresh KEV and EPSS data (ADR-004). A stale feed delays the
   return of a finding.
 - Bulk `needs_remediation` is dropped without a replacement. It was not in use.

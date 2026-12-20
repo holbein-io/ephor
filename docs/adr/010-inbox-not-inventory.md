@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted - Not implemented
+Accepted - Rules and snooze implemented (ADR-013); the inbox is not
 
 ## Date
 
