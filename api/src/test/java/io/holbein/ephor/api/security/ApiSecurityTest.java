@@ -86,6 +86,11 @@ class ApiSecurityTest extends BaseIntegrationTest {
     }
 
     @Test
+    void unknownPath_isNotFound() throws Exception {
+        mvc.perform(get("/no-such-endpoint").with(user("vera", "ephor-viewers"))).andExpect(status().isNotFound());
+    }
+
+    @Test
     void everyEndpoint_declaresAPermission() {
         List<String> undeclared = handlerMapping.getHandlerMethods().entrySet().stream()
                 .filter(entry -> entry.getValue().getBeanType().getPackageName().equals(AuthController.class.getPackageName()))

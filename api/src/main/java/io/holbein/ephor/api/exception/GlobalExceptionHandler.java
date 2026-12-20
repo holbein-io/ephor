@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.NoHandlerFoundException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -208,6 +209,20 @@ public class GlobalExceptionHandler {
         ProblemDetail problem = ProblemDetail.of(
                 ProblemType.RESOURCE_NOT_FOUND,
                 String.format("No endpoint found for %s %s", ex.getHttpMethod(), ex.getRequestURL()),
+                request.getRequestURI(),
+                getTraceId()
+        );
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(problem);
+    }
+
+    // Spring MVC reports an unmapped path as a missing static resource.
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ProblemDetail> handleNoResourceFoundException(
+            NoResourceFoundException ex, HttpServletRequest request) {
+        ProblemDetail problem = ProblemDetail.of(
+                ProblemType.RESOURCE_NOT_FOUND,
+                String.format("No endpoint found for %s %s", ex.getHttpMethod(), request.getRequestURI()),
                 request.getRequestURI(),
                 getTraceId()
         );
