@@ -10,7 +10,7 @@ import { formatDate } from '../utils';
 const STATUS: Record<RemediationStatus, { label: string; variant: 'info' | 'success' | 'default' }> = {
   open: { label: 'Open', variant: 'info' },
   verified: { label: 'Verified gone by scan', variant: 'success' },
-  closed: { label: 'Closed by a later decision', variant: 'default' }
+  closed: { label: 'Closed', variant: 'default' }
 };
 
 export function RemediationCard({ vulnerabilityId }: { vulnerabilityId: number }) {

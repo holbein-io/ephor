@@ -17,6 +17,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.stream.IntStream;
 
 /** The few calls of the Jira Server REST API v2 an export needs, for one target. */
 public class JiraClient {
@@ -50,7 +51,8 @@ public class JiraClient {
     }
 
     public String create(IssueContent content) {
-        Map<String, Object> fields = new LinkedHashMap<>(target.getFields());
+        Map<String, Object> fields = new LinkedHashMap<>();
+        target.getFields().forEach((name, value) -> fields.put(name, withLists(value)));
         fields.put("project", Map.of("key", target.getProject()));
         fields.put("issuetype", Map.of("name", target.getIssueType()));
         fields.put("summary", content.summary());
@@ -88,6 +90,20 @@ public class JiraClient {
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(Map.of("body", body))
                 .retrieve().toBodilessEntity();
+    }
+
+    // Property binding turns a list inside the fields map into a map keyed "0", "1", ...
+    private static Object withLists(Object value) {
+        if (!(value instanceof Map<?, ?> map)) {
+            return value;
+        }
+        Map<Object, Object> converted = new LinkedHashMap<>();
+        map.forEach((key, element) -> converted.put(key, withLists(element)));
+        boolean indexed = !map.isEmpty() && IntStream.range(0, map.size())
+                .allMatch(index -> map.containsKey(String.valueOf(index)));
+        return indexed
+                ? IntStream.range(0, map.size()).mapToObj(index -> converted.get(String.valueOf(index))).toList()
+                : converted;
     }
 
     private void authorize(HttpHeaders headers) {

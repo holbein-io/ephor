@@ -76,6 +76,7 @@ class ExportTest extends BaseIntegrationTest {
         registry.add(itsec + "project", () -> "SEC");
         registry.add(itsec + "issue-type", () -> "Vulnerability");
         registry.add(itsec + "fields.customfield_10010.value", () -> "Internal");
+        registry.add(itsec + "fields.components[0].name", () -> "Platform");
         String ops = "ephor.export.jira.targets.ops.";
         registry.add(ops + "records", () -> "remediations");
         registry.add(ops + "api-url", () -> jira + "/rest/api/2");
@@ -119,7 +120,8 @@ class ExportTest extends BaseIntegrationTest {
         assertThat(created.authorization()).isEqualTo("Bearer gateway-token");
         assertThat(created.body())
                 .contains("\"key\":\"SEC\"", "\"name\":\"Vulnerability\"", "CVE-2025-4000 in curl 8.5.0 (HIGH)")
-                .contains("\"customfield_10010\":{\"value\":\"Internal\"}", "needs_remediation by alice");
+                .contains("\"customfield_10010\":{\"value\":\"Internal\"}", "needs_remediation by alice")
+                .contains("\"components\":[{\"name\":\"Platform\"}]");
         Request remediation = sent("POST", "/rest/api/2/issue").getFirst();
         assertThat(remediation.authorization()).isEqualTo("Bearer static-token");
         assertThat(remediation.body()).contains("\"key\":\"OPS\"", "Remediate CVE-2025-4000");
