@@ -1,13 +1,16 @@
 package io.holbein.ephor.api.repositories;
 
 import io.holbein.ephor.api.dto.policy.PolicyResponse;
+import io.holbein.ephor.api.prioritization.PrioritizationProperties.Tier;
 import io.holbein.ephor.api.prioritization.PriorityTiers;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.Query;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Repository;
 
+import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -26,8 +29,8 @@ public class PolicyRepositoryImpl implements PolicyRepositoryCustom {
             JOIN workloads w ON w.id = c.workload_id
             """;
 
-    // A policy that names no CVE never covers P0 or P1.
-    private static final String GUARDRAIL = "(p.cve_ids IS NOT NULL OR (%s) >= 2)";
+    // A policy that names no CVE never covers the guardrail tier or a higher one.
+    private static final String GUARDRAIL = "(p.cve_ids IS NOT NULL OR (%s) > %d)";
 
     // %2$s is the guardrail. COALESCE keeps a NULL comparison from leaving an instance
     // neither covered nor reopened.
@@ -55,6 +58,9 @@ public class PolicyRepositoryImpl implements PolicyRepositoryCustom {
 
     @PersistenceContext
     private EntityManager entityManager;
+
+    @Value("${ephor.policies.guardrail-tier:P1}")
+    private Tier guardrailTier;
 
     private final PriorityTiers priorityTiers;
 
@@ -119,7 +125,8 @@ public class PolicyRepositoryImpl implements PolicyRepositoryCustom {
         Object[] row = (Object[]) query.setParameter("policyId", policyId).getSingleResult();
         return new PolicyResponse.Preview(
                 ((Number) row[0]).longValue(), ((Number) row[1]).longValue(), ((Number) row[2]).longValue(),
-                ((Number) row[3]).longValue());
+                ((Number) row[3]).longValue(),
+                Arrays.stream(Tier.values()).limit(guardrailTier.ordinal() + 1L).map(Tier::name).toList());
     }
 
     @Override
@@ -171,6 +178,6 @@ public class PolicyRepositoryImpl implements PolicyRepositoryCustom {
     }
 
     private String guardrail() {
-        return GUARDRAIL.formatted(priorityTiers.instanceCaseSql());
+        return GUARDRAIL.formatted(priorityTiers.instanceCaseSql(), guardrailTier.ordinal());
     }
 }

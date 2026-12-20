@@ -10,7 +10,7 @@ vi.mock('../../services/api', () => ({
 
 describe('PolicyForm', () => {
   beforeEach(() => {
-    vi.mocked(policiesService.preview).mockResolvedValue({ instances: 3, vulnerabilities: 1, workloads: 2, held_back: 0 });
+    vi.mocked(policiesService.preview).mockResolvedValue({ instances: 3, vulnerabilities: 1, workloads: 2, held_back: 0, held_back_tiers: ['P0', 'P1'] });
     vi.mocked(policiesService.create).mockResolvedValue({} as never);
   });
 

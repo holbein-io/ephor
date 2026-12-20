@@ -82,6 +82,10 @@ exploitable finding without a fix is P2 and is not held back: "accept every LOW 
 without a fix" covers a KEV-listed one unless the policy carries the wake condition
 `kev_listed`.
 
+The held-back tiers are a setting, `ephor.policies.guardrail-tier`
+(`EPHOR_POLICIES_GUARDRAIL_TIER`), with the default `P1`. `P2` leaves a policy that names
+no CVE only P3 findings; `P0` holds back P0 alone.
+
 ### The decision holds while the policy matches
 
 This one rule covers wake-up, expiry and every other change:
@@ -147,7 +151,7 @@ individual decisions made in a session.
 | Method | Path | Purpose |
 |--------|------|---------|
 | `GET` | `/policies` | List, with the number of instances each one currently decides |
-| `POST` | `/policies/preview` | Count what a policy would decide, and the P0 and P1 matches the guardrail holds back, without saving |
+| `POST` | `/policies/preview` | Count what a policy would decide, and the matches the guardrail holds back, without saving |
 | `POST` | `/policies` | Create |
 | `GET` | `/policies/{id}` | One policy and what it decides |
 | `PUT` | `/policies/{id}` | Replace; also enables and disables |

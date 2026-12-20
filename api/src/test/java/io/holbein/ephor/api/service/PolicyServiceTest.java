@@ -17,9 +17,11 @@ import io.holbein.ephor.api.model.enums.SeverityLevel;
 import io.holbein.ephor.api.repositories.*;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.TestPropertySource;
 
 import java.time.Instant;
 import java.util.List;
@@ -212,14 +214,14 @@ class PolicyServiceTest extends BaseIntegrationTest {
     void preview_countsWhatWouldBeDecidedAndSavesNothing() {
         PolicyResponse.Preview preview = policyService.preview(accept(match().cve(OPENSSL)));
 
-        assertThat(preview).isEqualTo(new PolicyResponse.Preview(2, 1, 2, 0));
+        assertThat(preview).isEqualTo(new PolicyResponse.Preview(2, 1, 2, 0, List.of("P0", "P1")));
         assertThat(policyRepository.count()).isZero();
         assertThat(status("shop", OPENSSL)).isEqualTo("open");
 
         jdbcTemplate.update("UPDATE vulnerabilities SET kev_listed = true, fixed_version = '3.0.12' WHERE cve_id = ?",
                 OPENSSL);
         assertThat(policyService.preview(accept(match().namespace("shop"))))
-                .isEqualTo(new PolicyResponse.Preview(1, 1, 1, 1));
+                .isEqualTo(new PolicyResponse.Preview(1, 1, 1, 1, List.of("P0", "P1")));
     }
 
     @Test
@@ -227,6 +229,21 @@ class PolicyServiceTest extends BaseIntegrationTest {
         assertThatThrownBy(() -> policyService.create(accept(match())))
                 .isInstanceOf(ApiException.class)
                 .hasMessageContaining("at least one match criterion");
+    }
+
+    @Nested
+    @TestPropertySource(properties = "ephor.policies.guardrail-tier=P2")
+    class GuardrailAtP2 {
+
+        @Test
+        void policyWithoutCve_neverCoversP2() {
+            jdbcTemplate.update("UPDATE vulnerabilities SET kev_listed = true WHERE cve_id = ?", OPENSSL);
+
+            policyService.create(accept(match().severity(SeverityLevel.HIGH)));
+
+            assertThat(status("shop", OPENSSL)).isEqualTo("open");
+            assertThat(status("shop", ZLIB)).isEqualTo("accepted_risk");
+        }
     }
 
     private static PolicyRequest accept(MatchBuilder match) {

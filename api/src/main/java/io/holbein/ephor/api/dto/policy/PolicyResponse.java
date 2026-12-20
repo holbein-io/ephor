@@ -73,7 +73,9 @@ public record PolicyResponse(
             long instances,
             long vulnerabilities,
             long workloads,
-            @Schema(description = "Matching P0 and P1 instances the policy leaves open because it names no CVE")
-            long heldBack
+            @Schema(description = "Matching instances the policy leaves open because it names no CVE")
+            long heldBack,
+            @Schema(description = "The tiers a policy that names no CVE never covers")
+            List<String> heldBackTiers
     ) {}
 }

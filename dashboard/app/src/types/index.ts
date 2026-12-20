@@ -119,6 +119,7 @@ export interface PolicyPreview {
   vulnerabilities: number;
   workloads: number;
   held_back: number;
+  held_back_tiers: string[];
 }
 
 export interface Comment {

@@ -181,7 +181,7 @@ export function PolicyForm({ onClose, onSaved }: PolicyFormProps) {
               onChange={(e) => update({ cveIds: e.target.value })}
             />
             <p className="text-caption text-text-tertiary">
-              Without a CVE ID, a policy never covers P0 or P1 findings.
+              Without a CVE ID, a policy never covers the highest priority tiers.
             </p>
             <FormField label="Packages" value={form.packageNames} onChange={(e) => update({ packageNames: e.target.value })} />
             <div className="space-y-1.5">
@@ -253,7 +253,7 @@ export function PolicyForm({ onClose, onSaved }: PolicyFormProps) {
               {preview.held_back > 0 && (
                 <span className="block text-warning mt-1">
                   {pluralize(preview.held_back, 'more instance')} {preview.held_back === 1 ? 'matches' : 'match'} but
-                  {' '}stay open: they are P0 or P1 and their CVE is not named.
+                  {' '}stay open: they are {preview.held_back_tiers.join(' or ')} and their CVE is not named.
                 </span>
               )}
             </p>
