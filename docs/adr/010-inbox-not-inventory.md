@@ -75,7 +75,7 @@ than a page of tables.
 - **Code-level reachability.** Unchanged from ADR-004: Ephor claims "deployed and
   running", not "the vulnerable function is executed".
 - **The data model and API** for rules, snooze triggers and the change feed. Each gets
-  its own ADR when it is built.
+  its own ADR when it is built. Rules and snooze: ADR-013.
 
 ## Consequences
 

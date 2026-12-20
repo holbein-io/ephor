@@ -1,0 +1,193 @@
+# ADR-013: Policies replace bulk plans
+
+## Status
+
+Accepted - Not implemented
+
+## Date
+
+2026-12-20
+
+## Context
+
+ADR-010 decided that standing decisions (rules) and snooze replace bulk plans, and left
+the data model and behaviour to a later ADR. This is that ADR.
+
+A bulk plan belongs to one triage session, filters the findings prepared for that session
+and is executed once. It does not apply to findings that appear later, so the same
+reasoning is repeated by hand and thousands of low-priority findings never get a decision
+(ADR-009).
+
+Status is already stored per finding instance: one vulnerability in one container of one
+workload. A decision that holds for some workloads and not for others therefore needs no
+new concept. ADR-001 dropped the namespace filter from bulk plans because a bulk plan
+acted on the vulnerability as a whole; a policy acts on instances, so the ambiguity is
+gone.
+
+## Decision
+
+### One concept
+
+A policy is a standing decision with three parts.
+
+| Part | Content |
+|------|---------|
+| **Match** | Which finding instances it covers |
+| **Effect** | `accepted_risk` or `false_positive`, with a mandatory reason |
+| **Wake conditions** | Optional. Signals that end the decision for an instance |
+
+A policy without wake conditions is a rule in the sense of ADR-010. A policy with them is
+a snooze. A snooze on one finding is a policy that names one CVE; there is no second
+mechanism.
+
+### Match
+
+All criteria that are set must hold. A criterion with several values holds if one of them
+matches. At least one criterion is required.
+
+| Criterion | Matches on |
+|-----------|-----------|
+| `cve_id` | Exact CVE or advisory IDs |
+| `package_name` | Exact package names |
+| `severity` | Severity levels |
+| `tier` | Priority tiers (ADR-008) |
+| `fix_available` | Whether a fixed version is known |
+| `namespace` | Namespaces of the workload |
+| `workload_labels` | Label key and value pairs; all listed pairs must be present |
+| `image` | Image repository, without tag |
+
+Values are exact. Patterns are not supported: a pattern is the easiest way to write a
+policy that matches more than intended.
+
+### Scope: instances, not vulnerabilities
+
+A policy decides only the instances it matches. A CVE that runs in two namespaces and is
+covered by a policy for one of them is decided there and stays open in the other; the
+vulnerability shows as `mixed`. The other namespace may hold vendor services, where the
+decision differs or has to come from the vendor.
+
+A policy only touches instances with status `open`. It never changes an instance that is
+resolved, or that carries an individual decision. An individual decision always wins.
+
+### Guardrail
+
+A policy that does not name a CVE never covers a P0 or P1 instance. "Accept every LOW
+finding without a fix" can therefore not hide a finding that is KEV-listed and running.
+To decide a P0 or P1 finding by policy, the policy has to list its CVE ID.
+
+### The decision holds while the policy matches
+
+This one rule covers wake-up, expiry and every other change:
+
+> An instance decided by a policy stays decided only as long as that policy is enabled,
+> not expired, still matches the instance, and none of its wake conditions is true.
+> Otherwise the instance returns to `open`.
+
+Wake conditions:
+
+| Condition | True when |
+|-----------|-----------|
+| `kev_listed` | The CVE is in the CISA KEV catalog |
+| `epss_at_least` | The EPSS probability is at or above the given value |
+| `fix_available` | A fixed version is known |
+
+A policy may also carry an expiry date.
+
+Consequences of the rule:
+
+- A finding accepted "until a fix exists" reopens by itself when the fix is published.
+- A finding that rises to P0 or P1 leaves a policy that does not name its CVE.
+- Disabling, deleting or narrowing a policy reopens what it no longer covers.
+- A reopened instance is open like any other and can be decided individually or be
+  matched by another policy.
+
+If several policies match an instance, the oldest one applies.
+
+### Stored, not computed
+
+When a policy applies, the instance gets the policy's effect as its status and a
+reference to the policy. List and dashboard queries are unchanged, and "decided by policy
+X" is a column, for the detail view and for the export (ADR-011).
+
+Policies are evaluated with set-based statements, not row by row:
+
+| Trigger | Evaluated |
+|---------|-----------|
+| Scan ingestion | The namespace that was ingested |
+| KEV / EPSS refresh | Instances whose signals changed |
+| Policy created, changed, enabled, disabled or deleted | That policy |
+| Daily | Expiry dates |
+
+### Record
+
+Creating, changing, disabling and deleting a policy is written to the audit log with the
+author. The reason is part of the policy. Changing a policy's match or effect does not
+rewrite history: the audit log keeps the earlier version.
+
+Policy decisions are not copied into `triage_decisions`. That table stays the record of
+individual decisions made in a session.
+
+### API and permissions
+
+| Method | Path | Purpose |
+|--------|------|---------|
+| `GET` | `/policies` | List, with the number of instances each one currently decides |
+| `POST` | `/policies/preview` | Count the instances and workloads a match would cover, without saving |
+| `POST` | `/policies` | Create |
+| `GET` | `/policies/{id}` | One policy and what it decides |
+| `PATCH` | `/policies/{id}` | Change, enable or disable |
+| `DELETE` | `/policies/{id}` | Delete |
+
+Reading needs `VIEW_TRIAGE`, writing needs `MANAGE_TRIAGE`. No new permission.
+
+### Dashboard
+
+A Policies page: the list with match counts, a form that shows the preview before saving,
+enable/disable and delete. The vulnerability detail names the policy that decided an
+instance. ephor-tui follows after 1.0 with the inbox.
+
+### Removal of bulk plans
+
+The bulk plan endpoints, the `triage_bulk_plans` and `triage_bulk_operations` tables, and
+the bulk step of the triage session are removed in the same release. Decisions that bulk
+plans created are ordinary triage decisions and stay.
+
+ADR-001 is superseded.
+
+## Out of scope
+
+- **`needs_remediation` as an effect.** A policy that opens a remediation for every future
+  match would create issues by itself once the export exists (ADR-011).
+- **The inbox and the change feed** (ADR-010). After 1.0.
+- **Patterns and free expressions** in the match.
+- **Policies in ephor-tui.** After 1.0.
+
+## Consequences
+
+**Positive**
+- A decision is made once and applies to findings that appear later.
+- The untriaged backlog gets a recorded decision with a named reason and author.
+- An accepted finding returns by itself when the signal that made it acceptable changes.
+- Namespace and label scope work, which bulk plans could not offer.
+
+**Negative / risks**
+- A broad policy hides findings. Mitigations: the guardrail, exact values only, the
+  preview, the match count in the list, the audit log.
+- Evaluation adds work to scan ingestion and to the enrichment refresh. It has to stay
+  set-based, and needs measuring on production-sized data.
+- Wake conditions depend on fresh KEV and EPSS data (ADR-004). A stale feed delays the
+  return of a finding.
+- Bulk `needs_remediation` is dropped without a replacement. It was not in use.
+
+## Alternatives considered
+
+- **Compute the policy match at query time** - rejected: every list, count and dashboard
+  query would need the policy logic, and the decision would not be a stored fact for the
+  audit trail.
+- **Apply a policy only when all instances of a CVE match** - rejected: one unrelated
+  workload would block the decision everywhere, and the instances that do not match
+  usually need a different decision.
+- **A separate snooze on individual decisions** - rejected: a policy that names one CVE
+  does the same with one mechanism.
+- **Keep bulk plans next to policies** - rejected: two ways to decide many findings, one
+  of which does not apply to later ones.
