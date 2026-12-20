@@ -36,6 +36,7 @@ public class VulnerabilitiesService {
     private final VulnerabilityRepository vulnerabilityRepository;
     private final VulnerabilityInstanceRepository vulnerabilityInstanceRepository;
     private final CommentRepository commentRepository;
+    private final CommentService commentService;
     private final TriageDecisionRepository triageDecisionRepository;
 
     public PaginatedResponse<VulnerabilityWithAffectedWorkloads> getAllVulnerabilities(VulnerabilityListQuery query) {
@@ -188,6 +189,7 @@ public class VulnerabilitiesService {
         if (comment.isEmpty()) {
             return false;
         }
+        commentService.checkOwnership(comment.get());
         commentRepository.delete(comment.get());
         return true;
     }

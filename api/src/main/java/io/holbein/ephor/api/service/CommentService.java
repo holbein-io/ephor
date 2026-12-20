@@ -76,7 +76,7 @@ public class CommentService {
         commentRepository.delete(comment);
     }
 
-    private void checkOwnership(Comment comment) {
+    void checkOwnership(Comment comment) {
         String currentUser = UserContextHolder.getUsername("anonymous");
         if (currentUser.equals(comment.getCreatedBy())) {
             return;

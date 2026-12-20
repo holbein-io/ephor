@@ -2,11 +2,16 @@ package io.holbein.ephor.api.service;
 
 import io.holbein.ephor.api.auth.UserContext;
 import io.holbein.ephor.api.auth.UserContextHolder;
+import io.holbein.ephor.api.dto.vulnerability.CommentRequest;
 import io.holbein.ephor.api.entity.Comment;
+import io.holbein.ephor.api.entity.Comment.CommentType;
+import io.holbein.ephor.api.entity.Vulnerability;
 import io.holbein.ephor.api.exception.ForbiddenException;
 import io.holbein.ephor.api.exception.ResourceNotFoundException;
 import io.holbein.ephor.api.model.enums.EntityType;
+import io.holbein.ephor.api.model.enums.SeverityLevel;
 import io.holbein.ephor.api.repositories.CommentRepository;
+import io.holbein.ephor.api.repositories.VulnerabilityRepository;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,6 +29,12 @@ class CommentServiceTest extends BaseIntegrationTest {
 
     @Autowired
     private CommentRepository commentRepository;
+
+    @Autowired
+    private VulnerabilitiesService vulnerabilitiesService;
+
+    @Autowired
+    private VulnerabilityRepository vulnerabilityRepository;
 
     @BeforeEach
     void setUp() {
@@ -129,6 +140,29 @@ class CommentServiceTest extends BaseIntegrationTest {
 
         commentService.deleteComment(comment.getId());
         assertThat(commentRepository.findById(comment.getId())).isEmpty();
+    }
+
+    @Test
+    void deleteVulnerabilityComment_nonOwnerForbidden() {
+        Vulnerability vulnerability = vulnerabilityRepository.save(Vulnerability.builder()
+                .cveId("CVE-2025-3000")
+                .packageName("openssl")
+                .packageVersion("3.0.0")
+                .severity(SeverityLevel.HIGH)
+                .scannerType("trivy")
+                .build());
+        setUser("alice", List.of("ephor-analysts"));
+        CommentRequest request = new CommentRequest();
+        request.setComment("Alice's comment");
+        request.setCommentType(CommentType.triage);
+        Comment comment = vulnerabilitiesService.addComment(vulnerability.getId(), request, "alice");
+
+        setUser("bob", List.of("ephor-analysts"));
+        assertThatThrownBy(() -> vulnerabilitiesService.deleteComment(comment.getId(), vulnerability.getId()))
+                .isInstanceOf(ForbiddenException.class);
+
+        setUser("alice", List.of("ephor-analysts"));
+        assertThat(vulnerabilitiesService.deleteComment(comment.getId(), vulnerability.getId())).isTrue();
     }
 
     @Test
