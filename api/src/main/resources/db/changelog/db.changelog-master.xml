@@ -67,4 +67,11 @@
                  stripComments="false"/>
     </changeSet>
 
+    <changeSet id="010-drop-escalations" author="ephor">
+        <sqlFile path="010_drop_escalations.sql"
+                 relativeToChangelogFile="true"
+                 splitStatements="false"
+                 stripComments="false"/>
+    </changeSet>
+
 </databaseChangeLog>
