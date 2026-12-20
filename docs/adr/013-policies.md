@@ -67,15 +67,20 @@ vulnerability shows as `mixed`. The other namespace may hold vendor services, wh
 decision differs or has to come from the vendor.
 
 A policy only touches instances with status `open`. It never changes an instance that is
-resolved, or that carries an individual decision. An individual decision always wins:
-changing the status of a finding by hand removes the policy from its instances. Setting it
-back to `open` by hand does not exempt it; the next evaluation applies the policy again.
+resolved, triaged, or that carries an individual decision. An individual decision wins:
+a status change by hand removes the policy from the instances it changes. Setting an
+instance back to `open` by hand does not exempt it; the next evaluation applies the policy
+again.
 
 ### Guardrail
 
-A policy that does not name a CVE never covers a P0 or P1 instance. "Accept every LOW
-finding without a fix" can therefore not hide a finding that is KEV-listed and running.
-To decide a P0 or P1 finding by policy, the policy has to list its CVE ID.
+A policy that does not name a CVE never covers a P0 or P1 instance. To decide a P0 or P1
+finding by policy, the policy has to list its CVE ID.
+
+With the default tiers P0 and P1 are the exploitable findings that have a fix. An
+exploitable finding without a fix is P2 and is not held back: "accept every LOW finding
+without a fix" covers a KEV-listed one unless the policy carries the wake condition
+`kev_listed`.
 
 ### The decision holds while the policy matches
 
@@ -103,7 +108,8 @@ Consequences of the rule:
 - A reopened instance is open like any other and can be decided individually or be
   matched by another policy.
 
-If several policies match an instance, the oldest one applies.
+If several policies match an open instance, the oldest one decides it. A decided instance
+stays with its policy for as long as that policy covers it.
 
 ### Stored, not computed
 
