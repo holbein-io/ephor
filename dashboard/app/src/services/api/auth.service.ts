@@ -29,7 +29,6 @@ export type Permission =
   | 'MANAGE_TRIAGE'
   | 'MANAGE_POLICIES'
   | 'VIEW_REMEDIATIONS'
-  | 'MANAGE_REMEDIATIONS'
   | 'VIEW_ADMIN'
   | 'MANAGE_ADMIN'
   | 'INGEST_SCANS';

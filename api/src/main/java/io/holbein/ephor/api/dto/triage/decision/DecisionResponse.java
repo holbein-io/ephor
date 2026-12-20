@@ -1,13 +1,11 @@
 package io.holbein.ephor.api.dto.triage.decision;
 
 import io.holbein.ephor.api.model.enums.DecisionStatus;
-import io.holbein.ephor.api.model.enums.RemediationPriority;
 import io.holbein.ephor.api.model.enums.RemediationStatus;
 import io.holbein.ephor.api.model.enums.SeverityLevel;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.Instant;
-import java.time.LocalDate;
 
 @Schema(description = "Triage decision details with denormalized vulnerability data")
 public record DecisionResponse(
@@ -18,9 +16,6 @@ public record DecisionResponse(
         String notes,
         String decidedBy,
         Instant decidedAt,
-        String assignedTo,
-        LocalDate targetDate,
-        RemediationPriority priority,
 
         // Denormalized from Vulnerability
         String cveId,

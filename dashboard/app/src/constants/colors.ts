@@ -143,25 +143,6 @@ export const TRIAGE_SESSION_STATUS_COLORS = {
   }
 } as const;
 
-export const REMEDIATION_STATUS_COLORS = {
-  planned: {
-    tailwind: 'text-accent-cool bg-accent-cool/15',
-    label: 'Planned'
-  },
-  in_progress: {
-    tailwind: 'text-warning bg-warning/15',
-    label: 'In Progress'
-  },
-  completed: {
-    tailwind: 'text-success bg-success/15',
-    label: 'Completed'
-  },
-  abandoned: {
-    tailwind: 'text-text-secondary bg-bg-tertiary',
-    label: 'Abandoned'
-  }
-} as const;
-
 export function getSeverityColor(severity: string): typeof SEVERITY_COLORS[keyof typeof SEVERITY_COLORS] {
   const upperSeverity = severity.toUpperCase() as keyof typeof SEVERITY_COLORS;
   return SEVERITY_COLORS[upperSeverity] || SEVERITY_COLORS.UNKNOWN;
@@ -180,9 +161,4 @@ export function getPriorityColor(priority: string): typeof PRIORITY_COLORS[keyof
 export function getTriageSessionStatusColor(status: string): typeof TRIAGE_SESSION_STATUS_COLORS[keyof typeof TRIAGE_SESSION_STATUS_COLORS] | null {
   const upperStatus = status.toUpperCase() as keyof typeof TRIAGE_SESSION_STATUS_COLORS;
   return TRIAGE_SESSION_STATUS_COLORS[upperStatus] || null;
-}
-
-export function getRemediationStatusColor(status: string): typeof REMEDIATION_STATUS_COLORS[keyof typeof REMEDIATION_STATUS_COLORS] | null {
-  const lowerStatus = status.toLowerCase() as keyof typeof REMEDIATION_STATUS_COLORS;
-  return REMEDIATION_STATUS_COLORS[lowerStatus] || null;
 }

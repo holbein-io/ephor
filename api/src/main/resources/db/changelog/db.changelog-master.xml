@@ -85,5 +85,11 @@
                  splitStatements="false"
                  stripComments="false"/>
     </changeSet>
+    <changeSet id="013-shrink-remediations" author="ephor">
+        <sqlFile path="013_shrink_remediations.sql"
+                 relativeToChangelogFile="true"
+                 splitStatements="false"
+                 stripComments="false"/>
+    </changeSet>
 
 </databaseChangeLog>

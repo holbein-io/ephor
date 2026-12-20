@@ -11,11 +11,9 @@ import io.holbein.ephor.api.entity.Vulnerability;
 import io.holbein.ephor.api.model.enums.AuditAction;
 import io.holbein.ephor.api.model.enums.DecisionStatus;
 import io.holbein.ephor.api.model.enums.PriorityFlag;
-import io.holbein.ephor.api.model.enums.RemediationPriority;
 import io.holbein.ephor.api.model.enums.SessionStatus;
 import io.holbein.ephor.api.model.enums.SeverityLevel;
 import io.holbein.ephor.api.repositories.AuditLogRepository;
-import io.holbein.ephor.api.repositories.RemediationCommentRepository;
 import io.holbein.ephor.api.repositories.RemediationRepository;
 import io.holbein.ephor.api.repositories.TriageDecisionRepository;
 import io.holbein.ephor.api.repositories.TriagePreparationsRepository;
@@ -48,9 +46,6 @@ class TriageServiceTest extends BaseIntegrationTest {
     private RemediationRepository remediationRepository;
 
     @Autowired
-    private RemediationCommentRepository remediationCommentRepository;
-
-    @Autowired
     private VulnerabilityRepository vulnerabilityRepository;
 
     @Autowired
@@ -60,7 +55,6 @@ class TriageServiceTest extends BaseIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        remediationCommentRepository.deleteAll();
         remediationRepository.deleteAll();
         triageSessionRepository.deleteAll();
         vulnerabilityRepository.deleteAll();
@@ -125,8 +119,7 @@ class TriageServiceTest extends BaseIntegrationTest {
         triageService.createPreparation(new AddPreparationRequest(
                 session.id(), vulnerability.getId(), null, PriorityFlag.high, "alice"));
         triageService.createDecision(new CreateDecisionRequest(
-                session.id(), vulnerability.getId(), decision, "decided in test", "alice",
-                "bob", LocalDate.now().plusDays(14), RemediationPriority.high));
+                session.id(), vulnerability.getId(), decision, "decided in test", "alice"));
         return session;
     }
 }

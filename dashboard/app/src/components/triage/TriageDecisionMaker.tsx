@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle, X, AlertTriangle, Shield, MessageSquare, User, Calendar, ExternalLink, FileText } from 'lucide-react';
+import { CheckCircle, X, AlertTriangle, Shield, MessageSquare, ExternalLink, FileText } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
@@ -8,7 +8,6 @@ import { TriagePreparation } from '../../types';
 import { SEVERITY_COLORS } from '../../constants/colors';
 import { useTriageDecisions } from '../../hooks/useTriageData';
 import { AffectedWorkloads } from './AffectedWorkloads';
-import { UserAssignmentInput } from '../UserAssignmentInput';
 
 interface TriageDecisionMakerProps {
   preparations: TriagePreparation[] | undefined;
@@ -19,9 +18,6 @@ interface TriageDecisionMakerProps {
     decision: {
       status: 'accepted_risk' | 'false_positive' | 'needs_remediation';
       notes?: string;
-      assigned_to?: string;
-      target_date?: string;
-      priority?: string;
     }
   ) => void;
 }
@@ -34,10 +30,6 @@ export function TriageDecisionMaker({
 }: TriageDecisionMakerProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [decisionNotes, setDecisionNotes] = useState('');
-  const [assignedTo, setAssignedTo] = useState('');
-  const [targetDate, setTargetDate] = useState('');
-  const [targetDateError, setTargetDateError] = useState('');
-  const [priority, setPriority] = useState<string>('medium');
   const [decidedVulns, setDecidedVulns] = useState<Set<number>>(new Set());
   const [decidedWorkloadsCount, setDecidedWorkloadsCount] = useState(0);
 
@@ -75,22 +67,7 @@ export function TriageDecisionMaker({
   const handleDecision = (status: 'accepted_risk' | 'false_positive' | 'needs_remediation') => {
     if (!currentPrep) return;
 
-    if (status === 'needs_remediation' && targetDate) {
-      const today = new Date().toISOString().split('T')[0];
-      if (targetDate < today) {
-        setTargetDateError('Target date cannot be in the past');
-        return;
-      }
-    }
-    setTargetDateError('');
-
-    onMakeDecision(currentPrep.vulnerability_id, {
-      status,
-      notes: decisionNotes,
-      assigned_to: status === 'needs_remediation' ? assignedTo : undefined,
-      target_date: status === 'needs_remediation' ? targetDate : undefined,
-      priority: status === 'needs_remediation' ? priority : undefined
-    });
+    onMakeDecision(currentPrep.vulnerability_id, { status, notes: decisionNotes });
 
     setDecidedVulns(prev => new Set(prev).add(currentPrep.vulnerability_id));
 
@@ -98,9 +75,6 @@ export function TriageDecisionMaker({
     setDecidedWorkloadsCount(prev => prev + workloads.length);
 
     setDecisionNotes('');
-    setAssignedTo('');
-    setTargetDate('');
-    setPriority('medium');
 
     // Keep index at 0 since the array will shrink after filtering
     // The next pending item will automatically appear at index 0
@@ -299,55 +273,6 @@ export function TriageDecisionMaker({
                   rows={3}
                   placeholder="Add any notes about this decision..."
                 />
-              </div>
-
-              <div className="space-y-3 p-3 bg-bg-secondary rounded-lg">
-                <p className="text-xs font-medium text-text-secondary">If marking for remediation:</p>
-                <div className="grid grid-cols-3 gap-3">
-                  <div>
-                    <label className="block text-xs font-medium text-text-secondary mb-1">
-                      <User className="w-3 h-3 inline mr-1" />
-                      Assign To
-                    </label>
-                    <UserAssignmentInput
-                      value={assignedTo}
-                      onChange={setAssignedTo}
-                      placeholder="Search users..."
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-text-secondary mb-1">
-                      <Calendar className="w-3 h-3 inline mr-1" />
-                      Target Date
-                    </label>
-                    <input
-                      type="date"
-                      value={targetDate}
-                      min={new Date().toISOString().split('T')[0]}
-                      onChange={(e) => {
-                        setTargetDate(e.target.value);
-                        setTargetDateError('');
-                      }}
-                      className={`w-full px-2 py-1 border rounded text-sm ${targetDateError ? 'border-danger' : 'border-border'}`}
-                    />
-                    {targetDateError && (
-                      <p className="text-xs text-danger mt-1">{targetDateError}</p>
-                    )}
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-text-secondary mb-1">Priority</label>
-                    <select
-                      value={priority}
-                      onChange={(e) => setPriority(e.target.value)}
-                      className="w-full px-2 py-1 border border-border rounded text-sm"
-                    >
-                      <option value="low">Low</option>
-                      <option value="medium">Medium</option>
-                      <option value="high">High</option>
-                      <option value="critical">Critical</option>
-                    </select>
-                  </div>
-                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-2 pt-2">

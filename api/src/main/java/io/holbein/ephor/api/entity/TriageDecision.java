@@ -5,7 +5,6 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.Instant;
-import java.time.LocalDate;
 
 @Entity
 @Table(name = "triage_decisions", indexes = {
@@ -35,12 +34,6 @@ public class TriageDecision {
     @Column(length = 50)
     @Enumerated(EnumType.STRING)
     private DecisionStatus decision;
-
-    @Column(name = "assigned_to", length = 100)
-    private String assignedTo;
-
-    @Column(name = "target_date")
-    private LocalDate targetDate;
 
     @Column(columnDefinition = "TEXT")
     private String notes;

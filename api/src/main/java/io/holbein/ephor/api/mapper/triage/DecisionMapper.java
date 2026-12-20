@@ -18,8 +18,6 @@ public final class DecisionMapper {
                 .vulnerability(vulnerability)
                 .decision(request.status())
                 .decidedBy(request.decidedBy())
-                .assignedTo(request.assignedTo())
-                .targetDate(request.targetDate())
                 .notes(request.notes())
                 .build();
     }
@@ -37,9 +35,6 @@ public final class DecisionMapper {
                 entity.getNotes(),
                 entity.getDecidedBy(),
                 entity.getCreatedAt(),
-                entity.getAssignedTo(),
-                entity.getTargetDate(),
-                hasRemediation ? rem.getPriority() : null,
                 vuln.getCveId(),
                 vuln.getPackageName(),
                 vuln.getPackageVersion(),

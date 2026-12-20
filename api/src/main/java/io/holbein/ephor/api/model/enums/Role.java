@@ -15,8 +15,7 @@ public enum Role {
             Permission.MANAGE_VULNERABILITIES,
             Permission.VIEW_TRIAGE,
             Permission.MANAGE_TRIAGE,
-            Permission.VIEW_REMEDIATIONS,
-            Permission.MANAGE_REMEDIATIONS
+            Permission.VIEW_REMEDIATIONS
     )),
     LEAD("ephor-leads", Set.of(
             Permission.VIEW_VULNERABILITIES,
@@ -24,7 +23,6 @@ public enum Role {
             Permission.VIEW_TRIAGE,
             Permission.MANAGE_TRIAGE,
             Permission.VIEW_REMEDIATIONS,
-            Permission.MANAGE_REMEDIATIONS,
             Permission.MANAGE_POLICIES,
             Permission.VIEW_ADMIN
     )),

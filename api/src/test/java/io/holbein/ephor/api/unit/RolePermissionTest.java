@@ -54,8 +54,7 @@ class RolePermissionTest {
                 Permission.MANAGE_VULNERABILITIES,
                 Permission.VIEW_TRIAGE,
                 Permission.MANAGE_TRIAGE,
-                Permission.VIEW_REMEDIATIONS,
-                Permission.MANAGE_REMEDIATIONS
+                Permission.VIEW_REMEDIATIONS
         );
         assertThat(result).doesNotContain(Permission.VIEW_ADMIN, Permission.MANAGE_ADMIN);
     }

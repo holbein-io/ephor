@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { AlertTriangle, Shield, MessageSquare, User, Calendar, FileText, ExternalLink, ClipboardList } from 'lucide-react';
+import { AlertTriangle, Shield, MessageSquare, FileText, ExternalLink, ClipboardList } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { Badge } from '../ui/badge';
 import { SEVERITY_COLORS } from '../../constants/colors';
@@ -13,9 +13,6 @@ interface TriageDecision {
   notes?: string;
   decided_by?: string;
   decided_at?: string;
-  assigned_to?: string;
-  target_date?: string;
-  priority?: string;
   // Denormalized from Vulnerability
   cve_id?: string;
   package_name?: string;
@@ -26,9 +23,6 @@ interface TriageDecision {
   affected_workloads?: number;
   remediation_id?: number;
   remediation_status?: string;
-  remediation_priority?: string;
-  remediation_target_date?: string;
-  remediation_assigned_to?: string;
 }
 
 interface TriageSessionReviewProps {
@@ -183,49 +177,11 @@ export function TriageSessionReview({
                         <div className="bg-success/10 border border-success/30 rounded p-3 space-y-2">
                           <div className="flex items-center gap-2 mb-2">
                             <ClipboardList className="w-4 h-4 text-success" />
-                            <span className="text-sm font-medium text-success">Remediation Plan</span>
+                            <span className="text-sm font-medium text-success">Remediation</span>
                             {decision.remediation_status && (
-                              <Badge
-                                variant="info"
-                                className={`text-xs ml-auto ${
-                                  decision.remediation_status === 'completed'
-                                    ? 'bg-success/20 text-success'
-                                    : decision.remediation_status === 'in_progress'
-                                    ? 'bg-warning/20 text-text-primary'
-                                    : decision.remediation_status === 'abandoned'
-                                    ? 'bg-bg-tertiary text-text-secondary'
-                                    : 'bg-accent/20 text-accent'
-                                }`}
-                              >
-                                {decision.remediation_status === 'in_progress' ? 'In Progress' :
-                                 decision.remediation_status === 'completed' ? 'Completed' :
-                                 decision.remediation_status === 'abandoned' ? 'Abandoned' : 'Planned'}
+                              <Badge variant="info" className="text-xs ml-auto capitalize">
+                                {decision.remediation_status}
                               </Badge>
-                            )}
-                          </div>
-                          <div className="grid grid-cols-3 gap-3 text-sm">
-                            {(decision.remediation_assigned_to || decision.assigned_to) && (
-                              <div className="flex items-center gap-1">
-                                <User className="w-3 h-3 text-success" />
-                                <span className="text-text-secondary">
-                                  Assigned: {decision.remediation_assigned_to || decision.assigned_to}
-                                </span>
-                              </div>
-                            )}
-                            {(decision.remediation_target_date || decision.target_date) && (
-                              <div className="flex items-center gap-1">
-                                <Calendar className="w-3 h-3 text-success" />
-                                <span className="text-text-secondary">
-                                  Target: {formatDate((decision.remediation_target_date || decision.target_date)!)}
-                                </span>
-                              </div>
-                            )}
-                            {(decision.remediation_priority || decision.priority) && (
-                              <div>
-                                <Badge variant="info" className="text-xs capitalize">
-                                  {decision.remediation_priority || decision.priority}
-                                </Badge>
-                              </div>
                             )}
                           </div>
                           {decision.remediation_id && (
@@ -234,7 +190,7 @@ export function TriageSessionReview({
                                 to={`/vulnerabilities/${decision.vulnerability_id}`}
                                 className="text-xs text-success hover:text-success/80 hover:underline flex items-center gap-1"
                               >
-                                View Remediation Details
+                                View finding
                                 <ExternalLink className="w-3 h-3" />
                               </Link>
                             </div>

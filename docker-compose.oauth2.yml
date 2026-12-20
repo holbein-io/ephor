@@ -28,11 +28,6 @@ services:
       AUTH_OIDC_JWK_SET_URI: "http://keycloak:8180/realms/ephor/protocol/openid-connect/certs"
       AUTH_OIDC_AUDIENCE: "ephor-app"
       AUTH_IDP_LOGOUT_URL: "http://localhost:8180/realms/ephor/protocol/openid-connect/logout"
-      EPHOR_USER_DIRECTORY_PROVIDER: "keycloak"
-      EPHOR_USER_DIRECTORY_KEYCLOAK_SERVER_URL: "http://keycloak:8180"
-      EPHOR_USER_DIRECTORY_KEYCLOAK_REALM: "ephor"
-      EPHOR_USER_DIRECTORY_KEYCLOAK_CLIENT_ID: "ephor-admin"
-      EPHOR_USER_DIRECTORY_KEYCLOAK_CLIENT_SECRET: "ephor-admin-secret"
 
   ## Override: dashboard accessed through oauth2-proxy, not directly
   dashboard:

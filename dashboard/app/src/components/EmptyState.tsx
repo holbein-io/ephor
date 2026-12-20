@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { LucideIcon, ShieldOff, Search, FileQuestion, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { LucideIcon, ShieldOff, Search, FileQuestion, AlertCircle } from 'lucide-react';
 import { Button } from './ui/button';
 
 interface EmptyStateProps {
@@ -87,16 +87,6 @@ export function NoCommentsYet({ onAddComment }: { onAddComment: () => void }) {
         label: "Add first comment",
         onClick: onAddComment
       }}
-    />
-  );
-}
-
-export function NoActiveRemediation() {
-  return (
-    <EmptyState
-      icon={CheckCircle2}
-      title="No active remediation"
-      description="Remediations are created during triage sessions. Start a triage session to create a remediation plan for this vulnerability."
     />
   );
 }

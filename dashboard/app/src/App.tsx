@@ -10,7 +10,6 @@ import { Triage } from './pages/Triage';
 import { Inventory } from './pages/Inventory';
 import { Policies } from './pages/Policies';
 import { UserProvider } from './contexts/UserContext';
-import { UserDirectoryProvider } from './contexts/UserDirectoryContext';
 import { VulnerabilityListProvider } from './contexts/VulnerabilityListContext';
 
 const queryClient = new QueryClient({
@@ -28,7 +27,6 @@ function App() {
       <ReactQueryDevtools initialIsOpen={false} />
       <TooltipProvider delayDuration={150} skipDelayDuration={300}>
       <UserProvider>
-        <UserDirectoryProvider>
         <VulnerabilityListProvider>
           <Router>
             <Layout>
@@ -44,7 +42,6 @@ function App() {
             </Layout>
           </Router>
         </VulnerabilityListProvider>
-        </UserDirectoryProvider>
       </UserProvider>
       </TooltipProvider>
     </QueryClientProvider>

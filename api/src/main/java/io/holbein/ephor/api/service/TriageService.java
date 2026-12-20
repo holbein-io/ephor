@@ -48,6 +48,7 @@ public class TriageService {
     private final VulnerabilityRepository vulnerabilityRepository;
     private final VulnerabilityInstanceRepository vulnerabilityInstanceRepository;
     private final AuditService auditService;
+    private final RemediationService remediationService;
 
     @Transactional(readOnly = true)
     public List<SessionResponse> getTriageSessions(SessionStatus status) {
@@ -371,13 +372,11 @@ public class TriageService {
         TriageDecision decision = DecisionMapper.toEntity(request, session, vulnerability);
         triageDecisionRepository.save(decision);
 
+        remediationService.closeOpen(vulnerability.getId());
         if (request.status() == DecisionStatus.needs_remediation) {
             Remediation remediation = Remediation.builder()
                     .vulnerability(vulnerability)
                     .triageDecision(decision)
-                    .assignedTo(request.assignedTo())
-                    .targetDate(request.targetDate())
-                    .priority(request.priority())
                     .notes(request.notes())
                     .build();
             decision.setRemediation(remediation);
@@ -398,13 +397,19 @@ public class TriageService {
     private void applyDecisionToInstances(long vulnerabilityId, DecisionStatus decisionStatus) {
         var open = VulnerabilityInstance.InstanceStatus.open;
         switch (decisionStatus) {
-            case accepted_risk -> vulnerabilityInstanceRepository.updateStatusWithResolvedAtByCurrentStatus(
-                    vulnerabilityId, open, VulnerabilityInstance.InstanceStatus.accepted_risk);
-            case false_positive -> vulnerabilityInstanceRepository.updateStatusWithResolvedAtByCurrentStatus(
-                    vulnerabilityId, open, VulnerabilityInstance.InstanceStatus.false_positive);
+            case accepted_risk -> endUnresolved(vulnerabilityId, VulnerabilityInstance.InstanceStatus.accepted_risk);
+            case false_positive -> endUnresolved(vulnerabilityId, VulnerabilityInstance.InstanceStatus.false_positive);
             case needs_remediation -> vulnerabilityInstanceRepository.updateStatusByVulnerabilityIdAndCurrentStatus(
                     vulnerabilityId, open, VulnerabilityInstance.InstanceStatus.triaged);
         }
+    }
+
+    // Triaged instances follow too: the decision replaces the one that asked for remediation.
+    private void endUnresolved(long vulnerabilityId, VulnerabilityInstance.InstanceStatus outcome) {
+        vulnerabilityInstanceRepository.updateStatusWithResolvedAtByCurrentStatus(
+                vulnerabilityId, VulnerabilityInstance.InstanceStatus.open, outcome);
+        vulnerabilityInstanceRepository.updateStatusWithResolvedAtByCurrentStatus(
+                vulnerabilityId, VulnerabilityInstance.InstanceStatus.triaged, outcome);
     }
 
     @Transactional(readOnly = true)

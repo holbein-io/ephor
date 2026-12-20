@@ -39,6 +39,7 @@ public class VulnerabilitiesService {
     private final CommentRepository commentRepository;
     private final CommentService commentService;
     private final TriageDecisionRepository triageDecisionRepository;
+    private final RemediationService remediationService;
 
     public PaginatedResponse<VulnerabilityWithAffectedWorkloads> getAllVulnerabilities(VulnerabilityListQuery query) {
         return vulnerabilityRepository.findVulnerabilitiesWithFilters(query);
@@ -206,15 +207,12 @@ public class VulnerabilitiesService {
                 info.getDecisionId(),
                 info.getTriageStatus(),
                 info.getTriageNotes(),
-                info.getAssignedTo(),
-                info.getTargetDate(),
                 info.getDecisionDate(),
                 info.getSessionDate(),
                 info.getAttendees(),
                 info.getRemediationId(),
                 info.getRemediationStatus(),
-                info.getRemediationPriority(),
-                info.getRemediationCompleted()
+                info.getRemediationClosed()
         );
     }
 
@@ -258,6 +256,7 @@ public class VulnerabilitiesService {
                 log.info("Auto-resolved vulnerability {} (ID: {})", vuln.getCveId(), vuln.getId());
             }
         }
+        remediationService.verifyGone(uniqueVulnerabilities.keySet());
 
         return AutoResolveResponse.builder()
                 .resolved(resolved)

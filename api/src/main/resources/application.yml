@@ -55,10 +55,7 @@ springdoc:
     enabled: false
     tags-sorter: alpha
 
-# User directory provider (none | internal | keycloak)
 ephor:
-  user-directory:
-    provider: ${EPHOR_USER_DIRECTORY_PROVIDER:internal}
   # KEV/EPSS exploitation enrichment (ADR-004). Best-effort: a feed failure leaves
   # prior values intact and never affects ingestion. Disable for air-gapped installs.
   enrichment:

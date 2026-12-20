@@ -66,7 +66,7 @@ public class ScanIngestionService {
             }
         }
 
-        remediationService.autoCompleteRemediationsForVulnerabilities(allAutoResolvedVulnIds);
+        remediationService.verifyGone(allAutoResolvedVulnIds);
 
         try {
             policyService.evaluateNamespace(request.getNamespace());

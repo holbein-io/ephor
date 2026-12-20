@@ -1,6 +1,7 @@
 package io.holbein.ephor.api.repositories;
 
 import io.holbein.ephor.api.entity.Remediation;
+import io.holbein.ephor.api.entity.VulnerabilityInstance.InstanceStatus;
 import io.holbein.ephor.api.model.enums.RemediationStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -13,12 +14,19 @@ public interface RemediationRepository extends JpaRepository<Remediation, Long> 
 
     List<Remediation> findAllByVulnerabilityId(Long vulnerabilityId);
 
-    @Query("SELECT DISTINCT r FROM Remediation r LEFT JOIN FETCH r.comments WHERE r.vulnerability.id = :vulnerabilityId")
-    List<Remediation> findAllByVulnerabilityIdWithComments(@Param("vulnerabilityId") Long vulnerabilityId);
+    List<Remediation> findAllByVulnerabilityIdOrderByCreatedAtDesc(Long vulnerabilityId);
 
-    @Query("SELECT r FROM Remediation r WHERE r.vulnerability.id IN :vulnerabilityIds AND r.status IN :statuses")
-    List<Remediation> findActiveByVulnerabilityIds(
+    List<Remediation> findAllByVulnerabilityIdAndStatus(Long vulnerabilityId, RemediationStatus status);
+
+    @Query("""
+            SELECT r FROM Remediation r
+            WHERE r.status = :status AND r.vulnerability.id IN :vulnerabilityIds
+              AND NOT EXISTS (
+                  SELECT 1 FROM VulnerabilityInstance vi
+                  WHERE vi.vulnerability = r.vulnerability AND vi.status IN :unresolved)
+            """)
+    List<Remediation> findWithoutUnresolvedInstances(
             @Param("vulnerabilityIds") Collection<Long> vulnerabilityIds,
-            @Param("statuses") List<RemediationStatus> statuses);
-
+            @Param("status") RemediationStatus status,
+            @Param("unresolved") List<InstanceStatus> unresolved);
 }

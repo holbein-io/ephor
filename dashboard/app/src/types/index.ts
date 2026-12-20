@@ -1,7 +1,5 @@
 export type SeverityLevel = 'CRITICAL' | 'HIGH' | 'MEDIUM' | 'LOW' | 'UNKNOWN';
-export type RemediationStatus = 'planned' | 'in_progress' | 'completed' | 'abandoned';
-export type RemediationPriority = 'critical' | 'high' | 'medium' | 'low';
-export type CompletionMethod = 'auto_resolved' | 'manual' | 'version_upgrade';
+export type RemediationStatus = 'open' | 'verified' | 'closed';
 export type TriageStatus = 'accepted_risk' | 'false_positive' | 'needs_remediation';
 
 export interface Vulnerability {
@@ -234,8 +232,6 @@ export interface TriageDecision {
   session_id: number;
   vulnerability_id: number;
   decision: 'accept_risk' | 'escalate' | 'remediate' | 'false_positive';
-  assigned_to?: string;
-  target_date?: string;
   notes?: string;
   created_at: string;
   cve_id?: string;
@@ -249,11 +245,7 @@ export interface TriageDecision {
   affected_instances?: number;
   affected_workloads?: number;
   remediation_id?: number;
-  remediation_status?: 'planned' | 'in_progress' | 'completed' | 'abandoned';
-  remediation_priority?: 'critical' | 'high' | 'medium' | 'low';
-  remediation_completed_at?: string;
-  remediation_completion_method?: 'auto_resolved' | 'manual' | 'version_upgrade';
-  remediation_updated_at?: string;
+  remediation_status?: RemediationStatus;
   workloads?: Workload[];
 }
 
@@ -278,34 +270,14 @@ export interface TriagePreparation {
 }
 
 export interface Remediation {
-  id?: number;
+  id: number;
   vulnerability_id: number;
   triage_decision_id?: number;
-  assigned_to?: string;
-  target_date?: string;
-  priority?: RemediationPriority;
+  triage_session_id?: number;
   status: RemediationStatus;
-  completed_at?: string;
-  completion_method?: CompletionMethod;
-  completed_by?: string;
   notes?: string;
-  created_at?: string;
-  updated_at?: string;
-  comments?: RemediationComment[];
-}
-
-export interface RemediationComment {
-  id?: number;
-  remediation_id: number;
-  author: string;
-  comment: string;
+  closed_at?: string;
   created_at: string;
-}
-
-export interface RemediationWithDetails extends Remediation {
-  vulnerability?: Vulnerability;
-  triage_decision?: TriageDecision;
-  triage_session?: TriageSession;
 }
 
 export interface AffectedWorkload {

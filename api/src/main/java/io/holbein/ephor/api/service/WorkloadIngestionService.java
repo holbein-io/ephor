@@ -210,7 +210,7 @@ public class WorkloadIngestionService {
 
     private List<Long> findAutoResolvable(long containerId, List<Long> currentVulnerabilityIds) {
         return currentVulnerabilityIds.isEmpty()
-                ? vulnerabilityInstanceRepository.findAllOpenVulnerabilityIdsForContainer(containerId)
+                ? vulnerabilityInstanceRepository.findAllUnresolvedVulnerabilityIdsForContainer(containerId)
                 : vulnerabilityInstanceRepository.findVulnerabilityIdsToAutoResolve(containerId, currentVulnerabilityIds);
     }
 

@@ -2,7 +2,6 @@ package io.holbein.ephor.api.config;
 
 import io.holbein.ephor.api.auth.OidcProperties;
 import io.holbein.ephor.api.filter.JwtUserContextFilter;
-import io.holbein.ephor.api.service.UserRegistryService;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -38,8 +37,7 @@ public class SecurityConfig {
 
     @Bean
     @ConditionalOnProperty(name = "auth.dev.enabled", havingValue = "false", matchIfMissing = true)
-    SecurityFilterChain oidcFilterChain(HttpSecurity http, OidcProperties oidc,
-                                        UserRegistryService userRegistryService) throws Exception {
+    SecurityFilterChain oidcFilterChain(HttpSecurity http, OidcProperties oidc) throws Exception {
         return http
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
@@ -47,7 +45,7 @@ public class SecurityConfig {
                         .requestMatchers(PUBLIC_PATHS).permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(resourceServer -> resourceServer.jwt(Customizer.withDefaults()))
-                .addFilterAfter(new JwtUserContextFilter(oidc, userRegistryService), BearerTokenAuthenticationFilter.class)
+                .addFilterAfter(new JwtUserContextFilter(oidc), BearerTokenAuthenticationFilter.class)
                 .build();
     }
 
