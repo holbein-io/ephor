@@ -145,9 +145,9 @@ public class PolicyService {
         }
 
         PolicyWake wake = request.wake();
-        policy.setWakeKevListed(wake != null && wake.kevListed());
+        policy.setWakeKevListed(wake != null && Boolean.TRUE.equals(wake.kevListed()));
         policy.setWakeEpssAtLeast(wake == null ? null : wake.epssAtLeast());
-        policy.setWakeFixAvailable(wake != null && wake.fixAvailable());
+        policy.setWakeFixAvailable(wake != null && Boolean.TRUE.equals(wake.fixAvailable()));
 
         policy.setName(request.name());
         policy.setReason(request.reason());

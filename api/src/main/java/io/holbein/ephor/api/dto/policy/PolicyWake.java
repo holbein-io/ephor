@@ -6,9 +6,9 @@ import jakarta.validation.constraints.DecimalMin;
 
 @Schema(description = "Signals that end the decision for an instance")
 public record PolicyWake(
-        boolean kevListed,
+        Boolean kevListed,
         @Schema(description = "EPSS probability at or above which the finding returns", example = "0.1")
         @DecimalMin("0") @DecimalMax("1")
         Double epssAtLeast,
-        boolean fixAvailable
+        Boolean fixAvailable
 ) {}
