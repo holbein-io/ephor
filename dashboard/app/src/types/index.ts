@@ -319,58 +319,6 @@ export interface SbomMetadata {
   package_count: number;
 }
 
-export interface SbomCoverage {
-  total_images: number;
-  images_with_sbom: number;
-  format_breakdown: Record<string, number>;
-}
-
-export interface PackageSearchResult {
-  name: string;
-  version: string;
-  type: string;
-  purl: string;
-  license: string;
-  image_reference: string;
-}
-
-export interface PageResponse<T> {
-  content: T[];
-  total_elements: number;
-  total_pages: number;
-  number: number;
-  size: number;
-}
-
-export interface UnreportedCve {
-  cve_id: string;
-  image_reference: string;
-  vulnerability_id: number;
-  severity: string;
-  kev_listed: boolean;
-  epss_score: number | null;
-  published_date: string | null;
-  title: string | null;
-  fixed_versions: string[];
-  packages: string[];
-  namespaces: string[];
-  workloads: string[];
-}
-
-export interface UnreportedCveSummary {
-  total: number;
-  kev_listed: number;
-  epss_high: number;
-  images: number;
-}
-
-export interface UnreportedCveFilters {
-  namespace?: string;
-  kev_only?: boolean;
-  min_epss?: number;
-  severity?: string;
-}
-
 export interface NamespaceComparison {
   namespace: string;
   critical: number;

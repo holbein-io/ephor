@@ -97,5 +97,11 @@
                  splitStatements="false"
                  stripComments="false"/>
     </changeSet>
+    <changeSet id="015-reduce-sboms" author="ephor">
+        <sqlFile path="015_reduce_sboms.sql"
+                 relativeToChangelogFile="true"
+                 splitStatements="false"
+                 stripComments="false"/>
+    </changeSet>
 
 </databaseChangeLog>

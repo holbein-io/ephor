@@ -32,17 +32,13 @@ public class SbomIngestionService {
     private static final Set<String> SUPPORTED_FORMATS = Set.of("cyclonedx", "spdx");
 
     private final SbomDocumentRepository sbomDocumentRepository;
-    private final SbomIndexingService sbomIndexingService;
-    private final ObjectMapper canonicalMapper;
+    private final ObjectMapper canonicalMapper = JsonMapper.builder()
+            .enable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS)
+            .disable(SerializationFeature.INDENT_OUTPUT)
+            .build();
 
-    public SbomIngestionService(SbomDocumentRepository sbomDocumentRepository,
-                                SbomIndexingService sbomIndexingService) {
+    public SbomIngestionService(SbomDocumentRepository sbomDocumentRepository) {
         this.sbomDocumentRepository = sbomDocumentRepository;
-        this.sbomIndexingService = sbomIndexingService;
-        this.canonicalMapper = JsonMapper.builder()
-                .enable(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS)
-                .disable(SerializationFeature.INDENT_OUTPUT)
-                .build();
     }
 
     @Transactional
@@ -56,47 +52,32 @@ public class SbomIngestionService {
         // Hash the package identities, not the raw doc: Trivy restamps serialNumber/timestamp/bom-ref each run.
         String contentHash = computeSha256(serializeCanonical(stableProjection(request.getFormat(), request.getSbom())));
 
-        Optional<SbomDocument> existing = sbomDocumentRepository
-                .findByImageReferenceAndContentHash(request.getImageReference(), contentHash);
+        Optional<SbomDocument> existing = sbomDocumentRepository.findByImageReference(request.getImageReference());
+        boolean unchanged = existing.map(doc -> doc.getContentHash().equals(contentHash)).orElse(false);
 
-        if (existing.isPresent()) {
-            SbomDocument doc = existing.get();
-            doc.setLastSeen(Instant.now());
-            if (request.getScanGroupId() != null) {
-                doc.setScanGroupId(request.getScanGroupId());
-            }
-            sbomDocumentRepository.save(doc);
-
-            log.debug("SBOM dedup hit for image: {}, hash: {}", request.getImageReference(), contentHash);
-
-            return SbomIngestResponse.builder()
-                    .id(doc.getId())
-                    .imageReference(doc.getImageReference())
-                    .contentHash(contentHash)
-                    .status("updated")
-                    .build();
-        }
-
-        SbomDocument doc = SbomDocument.builder()
+        // One SBOM per image: new content replaces the stored document.
+        SbomDocument doc = existing.orElseGet(() -> SbomDocument.builder()
                 .imageReference(request.getImageReference())
-                .imageDigest(request.getImageDigest())
-                .contentHash(contentHash)
-                .format(request.getFormat())
-                .scanGroupId(request.getScanGroupId())
-                .document(request.getSbom())
-                .build();
-
-        doc = sbomDocumentRepository.saveAndFlush(doc);
-        sbomIndexingService.indexSbom(doc);
-
-        log.info("Stored new SBOM for image: {}, format: {}, hash: {}",
-                request.getImageReference(), request.getFormat(), contentHash);
+                .build());
+        doc.setLastSeen(Instant.now());
+        if (request.getScanGroupId() != null) {
+            doc.setScanGroupId(request.getScanGroupId());
+        }
+        if (!unchanged) {
+            doc.setImageDigest(request.getImageDigest());
+            doc.setContentHash(contentHash);
+            doc.setFormat(request.getFormat());
+            doc.setDocument(request.getSbom());
+            log.info("Stored SBOM for image: {}, format: {}, hash: {}",
+                    request.getImageReference(), request.getFormat(), contentHash);
+        }
+        doc = sbomDocumentRepository.save(doc);
 
         return SbomIngestResponse.builder()
                 .id(doc.getId())
                 .imageReference(doc.getImageReference())
                 .contentHash(contentHash)
-                .status("created")
+                .status(existing.isPresent() ? "updated" : "created")
                 .build();
     }
 

@@ -8,6 +8,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -21,6 +23,9 @@ class SbomIngestionServiceTest extends BaseIntegrationTest {
 
     @Autowired
     private SbomDocumentRepository sbomDocumentRepository;
+
+    @Autowired
+    private SbomRetentionService sbomRetentionService;
 
     @BeforeEach
     void setUp() {
@@ -63,18 +68,6 @@ class SbomIngestionServiceTest extends BaseIntegrationTest {
     }
 
     @Test
-    void ingest_sameImageDifferentContent_createsSeparateDocuments() {
-        SbomIngestRequest req1 = buildCycloneDxRequest("nginx:1.25", null);
-        SbomIngestRequest req2 = buildCycloneDxRequest("nginx:1.25", null);
-        req2.setSbom(Map.of("bomFormat", "CycloneDX", "specVersion", "1.5", "extra", "field"));
-
-        sbomIngestionService.ingest(req1);
-        sbomIngestionService.ingest(req2);
-
-        assertThat(sbomDocumentRepository.count()).isEqualTo(2);
-    }
-
-    @Test
     void ingest_samePackagesVolatileMetadata_deduplicates() {
         // Same package set, but Trivy's per-run serialNumber, timestamp and bom-ref all differ.
         SbomIngestRequest first = buildCycloneDxRequest("nginx:1.25", null);
@@ -103,7 +96,7 @@ class SbomIngestionServiceTest extends BaseIntegrationTest {
     }
 
     @Test
-    void ingest_differentPackageSet_createsSeparateDocuments() {
+    void ingest_differentPackageSet_replacesTheStoredDocument() {
         SbomIngestRequest first = buildCycloneDxRequest("nginx:1.25", null);
         SbomIngestRequest second = buildCycloneDxRequest("nginx:1.25", null);
         second.setSbom(Map.of(
@@ -113,9 +106,26 @@ class SbomIngestionServiceTest extends BaseIntegrationTest {
         ));
 
         sbomIngestionService.ingest(first);
-        sbomIngestionService.ingest(second);
+        SbomIngestResponse response = sbomIngestionService.ingest(second);
 
-        assertThat(sbomDocumentRepository.count()).isEqualTo(2);
+        assertThat(sbomDocumentRepository.count()).isEqualTo(1);
+        SbomDocument doc = sbomDocumentRepository.findById(response.getId()).orElseThrow();
+        assertThat(doc.getContentHash()).isEqualTo(response.getContentHash());
+        assertThat(doc.getDocument()).containsKey("components");
+    }
+
+    @Test
+    void retention_purgesOnlyImagesNotSeenForTheRetentionPeriod() {
+        sbomIngestionService.ingest(buildCycloneDxRequest("nginx:1.25", null));
+        SbomIngestResponse gone = sbomIngestionService.ingest(buildCycloneDxRequest("redis:7.2", null));
+        SbomDocument stale = sbomDocumentRepository.findById(gone.getId()).orElseThrow();
+        stale.setLastSeen(Instant.now().minus(91, ChronoUnit.DAYS));
+        sbomDocumentRepository.save(stale);
+
+        sbomRetentionService.purgeExpiredDocuments();
+
+        assertThat(sbomDocumentRepository.findAll()).extracting(SbomDocument::getImageReference)
+                .containsExactly("nginx:1.25");
     }
 
     private SbomIngestRequest buildCycloneDxRequest(String imageReference, String imageDigest) {

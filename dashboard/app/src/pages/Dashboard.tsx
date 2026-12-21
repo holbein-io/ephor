@@ -5,13 +5,12 @@ import { BentoCard } from '../components/dashboard/BentoCard';
 import { StatusOverview } from '../components/dashboard/StatusOverview';
 import { NamespaceHeatmap } from '../components/NamespaceHeatmap';
 import { ActivityFeed } from '../components/ActivityFeed';
-import { SbomCoverage } from '../components/dashboard/SbomCoverage';
-import { UnreportedCves } from '../components/dashboard/UnreportedCves';
 import { dashboardService } from '../services/api';
 import { useUser } from '../contexts/UserContext';
 
 export function Dashboard() {
   const { hasPermission } = useUser();
+  const showActivity = hasPermission('VIEW_ADMIN');
   const { data: metrics, isLoading } = useQuery({
     queryKey: ['dashboard-metrics'],
     queryFn: () => dashboardService.getMetrics(),
@@ -50,19 +49,19 @@ export function Dashboard() {
             total={metrics.total_active_vulnerabilities}
           />
 
-          <BentoCard title="Status Overview" span={3}>
+          <BentoCard title="Status Overview" span={showActivity ? 3 : 4}>
             <StatusOverview statuses={statusItems} />
           </BentoCard>
 
           <BentoCard
             title="Namespace Heatmap"
             action={{ label: 'Expand →', href: '/vulnerabilities' }}
-            span={5}
+            span={showActivity ? 5 : 8}
           >
             <NamespaceHeatmap maxNamespaces={5} />
           </BentoCard>
 
-          {hasPermission('VIEW_ADMIN') && (
+          {showActivity && (
             <BentoCard
               title="Recent Activity"
               action={{ label: 'All →', href: '#' }}
@@ -71,18 +70,6 @@ export function Dashboard() {
               <ActivityFeed limit={8} />
             </BentoCard>
           )}
-
-          <BentoCard title="SBOM Coverage" span={4}>
-            <SbomCoverage />
-          </BentoCard>
-
-          <BentoCard
-            title="Unreported CVEs"
-            action={{ label: 'View all →', href: '/inventory?tab=unreported' }}
-            span={hasPermission('VIEW_ADMIN') ? 8 : 12}
-          >
-            <UnreportedCves />
-          </BentoCard>
         </div>
       </div>
     </div>

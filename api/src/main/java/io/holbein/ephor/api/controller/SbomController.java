@@ -2,13 +2,9 @@ package io.holbein.ephor.api.controller;
 
 import io.holbein.ephor.api.model.enums.Permission;
 import io.holbein.ephor.api.auth.RequireAuth;
-import io.holbein.ephor.api.dto.sbom.SbomCoverageResponse;
 import io.holbein.ephor.api.dto.sbom.SbomIngestRequest;
 import io.holbein.ephor.api.dto.sbom.SbomIngestResponse;
 import io.holbein.ephor.api.dto.sbom.SbomMetadata;
-import io.holbein.ephor.api.dto.sbom.UnreportedCve;
-import io.holbein.ephor.api.dto.sbom.UnreportedCveFilter;
-import io.holbein.ephor.api.dto.sbom.UnreportedCveSummary;
 import io.holbein.ephor.api.entity.SbomDocument;
 import io.holbein.ephor.api.service.SbomIngestionService;
 import io.holbein.ephor.api.service.SbomQueryService;
@@ -16,8 +12,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -25,17 +19,14 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 
 @Slf4j
 @RestController
 @RequestMapping("/sbom")
 @RequiredArgsConstructor
-@Tag(name = "SBOM", description = "SBOM ingestion, retrieval, and history")
+@Tag(name = "SBOM", description = "SBOM ingestion and download")
 @RequireAuth(permissions = {Permission.VIEW_VULNERABILITIES})
 public class SbomController {
 
@@ -56,22 +47,6 @@ public class SbomController {
         return ResponseEntity.status(status).body(response);
     }
 
-    @GetMapping
-    public ResponseEntity<Map<String, Object>> getLatest(@RequestParam("image_reference") String imageReference) {
-        Optional<SbomDocument> doc = sbomQueryService.findLatest(imageReference);
-
-        if (doc.isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
-
-        SbomDocument sbom = doc.get();
-        String contentType = resolveContentType(sbom.getFormat());
-
-        return ResponseEntity.ok()
-                .contentType(MediaType.parseMediaType(contentType))
-                .body(sbom.getDocument());
-    }
-
     @GetMapping("/metadata")
     public ResponseEntity<SbomMetadata> getMetadata(@RequestParam("image_reference") String imageReference) {
         return sbomQueryService.getMetadata(imageReference)
@@ -81,7 +56,7 @@ public class SbomController {
 
     @GetMapping("/download")
     public ResponseEntity<Map<String, Object>> download(@RequestParam("image_reference") String imageReference) {
-        Optional<SbomDocument> doc = sbomQueryService.findLatest(imageReference);
+        Optional<SbomDocument> doc = sbomQueryService.find(imageReference);
 
         if (doc.isEmpty()) {
             return ResponseEntity.notFound().build();
@@ -98,50 +73,6 @@ public class SbomController {
                 .header(HttpHeaders.CONTENT_DISPOSITION,
                         ContentDisposition.attachment().filename(filename).build().toString())
                 .body(sbom.getDocument());
-    }
-
-    @GetMapping("/coverage")
-    public SbomCoverageResponse getCoverage() {
-        return sbomQueryService.getCoverage();
-    }
-
-    @GetMapping("/alerts/unreported")
-    public Page<UnreportedCve> getUnreportedCves(
-            @RequestParam(value = "namespace", required = false) String namespace,
-            @RequestParam(value = "kev_only", required = false) Boolean kevOnly,
-            @RequestParam(value = "min_epss", required = false) Double minEpss,
-            @RequestParam(value = "severity", required = false) String severity,
-            @RequestParam(value = "page", defaultValue = "0") int page,
-            @RequestParam(value = "size", defaultValue = "25") int size) {
-        UnreportedCveFilter filter = UnreportedCveFilter.builder()
-                .namespace(namespace)
-                .kevOnly(kevOnly)
-                .minEpss(minEpss)
-                .severity(severity)
-                .build();
-        return sbomQueryService.findUnreportedCves(filter, PageRequest.of(page, size));
-    }
-
-    @GetMapping("/alerts/unreported/summary")
-    public UnreportedCveSummary getUnreportedCveSummary() {
-        return sbomQueryService.summarizeUnreportedCves();
-    }
-
-    @PostMapping("/availability")
-    public ResponseEntity<Map<String, Map<String, Boolean>>> checkAvailability(
-            @RequestBody Map<String, List<String>> request) {
-        List<String> imageReferences = request.get("image_references");
-        if (imageReferences == null || imageReferences.isEmpty()) {
-            return ResponseEntity.ok(Map.of("availability", Map.of()));
-        }
-
-        Set<String> existing = sbomQueryService.findExistingImageReferences(imageReferences);
-        Map<String, Boolean> availability = new LinkedHashMap<>();
-        for (String ref : imageReferences) {
-            availability.put(ref, existing.contains(ref));
-        }
-
-        return ResponseEntity.ok(Map.of("availability", availability));
     }
 
     private String resolveContentType(String format) {
