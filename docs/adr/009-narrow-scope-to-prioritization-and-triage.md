@@ -83,8 +83,9 @@ Unreported CVEs (ADR-007) is not used and is removed, together with the package 
 and the package index (`sbom_packages`) that only they need.
 
 SBOM ingestion and storage stay. Security audits ask for the SBOM of an image, so it is
-offered as a direct download from the vulnerability detail. Storage gets retention: the
-latest SBOM per image, dropped some days after the image stops running.
+offered as a direct download from the vulnerability detail. Storage gets retention: one
+SBOM per image, replaced when the content of the image changes, and deleted once no scan
+has seen the image for 90 days (`ephor.sbom.retention-days`). There is no history per tag.
 
 ## Release plan
 

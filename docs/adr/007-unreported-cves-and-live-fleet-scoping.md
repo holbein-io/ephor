@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Superseded by ADR-009. Unreported CVEs and the package index were removed in 1.0.0.
 
 ## Date
 
