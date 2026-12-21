@@ -115,6 +115,18 @@ class SbomIngestionServiceTest extends BaseIntegrationTest {
     }
 
     @Test
+    void ingest_storesTheReferenceAFindingAsksFor() {
+        for (String reference : List.of("docker.io/library/nginx", "registry.io:5000/app",
+                "reg.io/app@sha256:abc", "reg.io/app:1.2@sha256:abc", "reg.io/app:1.2")) {
+            sbomIngestionService.ingest(buildCycloneDxRequest(reference, null));
+        }
+
+        assertThat(sbomDocumentRepository.findAll()).extracting(SbomDocument::getImageReference)
+                .containsExactlyInAnyOrder("docker.io/library/nginx:latest", "registry.io:5000/app:latest",
+                        "reg.io/app:sha256:abc", "reg.io/app:1.2:sha256:abc", "reg.io/app:1.2");
+    }
+
+    @Test
     void retention_purgesOnlyImagesNotSeenForTheRetentionPeriod() {
         sbomIngestionService.ingest(buildCycloneDxRequest("nginx:1.25", null));
         SbomIngestResponse gone = sbomIngestionService.ingest(buildCycloneDxRequest("redis:7.2", null));

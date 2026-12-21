@@ -21,7 +21,7 @@ public class SbomRetentionService {
     @Value("${ephor.sbom.retention-days:90}")
     private int retentionDays;
 
-    // Every scan refreshes last_seen of the images it finds, so an old date means the image no longer runs.
+    // Every delivery refreshes last_seen, so an old date means the image no longer runs.
     @Scheduled(cron = "0 30 2 * * *")
     @Transactional
     public void purgeExpiredDocuments() {

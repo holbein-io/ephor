@@ -1,5 +1,11 @@
 DROP TABLE sbom_packages;
 
+-- The name:tag form a scan stores for a container: a digest takes the place of the tag, no tag is "latest".
+UPDATE sbom_documents SET image_reference = replace(image_reference, '@', ':')
+WHERE image_reference LIKE '%@%';
+UPDATE sbom_documents SET image_reference = image_reference || ':latest'
+WHERE split_part(reverse(image_reference), '/', 1) NOT LIKE '%:%';
+
 -- One SBOM per image: keep the latest.
 DELETE FROM sbom_documents d
 USING sbom_documents n

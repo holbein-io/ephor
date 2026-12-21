@@ -52,12 +52,13 @@ public class SbomIngestionService {
         // Hash the package identities, not the raw doc: Trivy restamps serialNumber/timestamp/bom-ref each run.
         String contentHash = computeSha256(serializeCanonical(stableProjection(request.getFormat(), request.getSbom())));
 
-        Optional<SbomDocument> existing = sbomDocumentRepository.findByImageReference(request.getImageReference());
+        String imageReference = canonicalReference(request.getImageReference());
+        Optional<SbomDocument> existing = sbomDocumentRepository.findByImageReference(imageReference);
         boolean unchanged = existing.map(doc -> doc.getContentHash().equals(contentHash)).orElse(false);
 
         // One SBOM per image: new content replaces the stored document.
         SbomDocument doc = existing.orElseGet(() -> SbomDocument.builder()
-                .imageReference(request.getImageReference())
+                .imageReference(imageReference)
                 .build());
         doc.setLastSeen(Instant.now());
         if (request.getScanGroupId() != null) {
@@ -69,7 +70,7 @@ public class SbomIngestionService {
             doc.setFormat(request.getFormat());
             doc.setDocument(request.getSbom());
             log.info("Stored SBOM for image: {}, format: {}, hash: {}",
-                    request.getImageReference(), request.getFormat(), contentHash);
+                    imageReference, request.getFormat(), contentHash);
         }
         doc = sbomDocumentRepository.save(doc);
 
@@ -79,6 +80,18 @@ public class SbomIngestionService {
                 .contentHash(contentHash)
                 .status(existing.isPresent() ? "updated" : "created")
                 .build();
+    }
+
+    // The name:tag form a scan stores for a container, so that a finding leads to the SBOM of its image:
+    // a digest takes the place of the tag and a missing tag is "latest".
+    public static String canonicalReference(String imageReference) {
+        int digest = imageReference.indexOf('@');
+        if (digest != -1) {
+            return imageReference.substring(0, digest) + ":" + imageReference.substring(digest + 1);
+        }
+        int colon = imageReference.lastIndexOf(':');
+        boolean tagged = colon != -1 && imageReference.indexOf('/', colon) == -1;
+        return tagged ? imageReference : imageReference + ":latest";
     }
 
     private void validateFormat(String format) {

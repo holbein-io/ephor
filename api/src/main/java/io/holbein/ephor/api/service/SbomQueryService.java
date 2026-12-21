@@ -19,7 +19,8 @@ public class SbomQueryService {
     private final SbomDocumentRepository sbomDocumentRepository;
 
     public Optional<SbomDocument> find(String imageReference) {
-        return sbomDocumentRepository.findByImageReference(imageReference);
+        return sbomDocumentRepository.findByImageReference(
+                SbomIngestionService.canonicalReference(imageReference));
     }
 
     public Optional<SbomMetadata> getMetadata(String imageReference) {

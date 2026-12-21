@@ -10,9 +10,7 @@ import java.util.Map;
 import java.util.UUID;
 
 @Entity
-@Table(name = "sbom_documents", uniqueConstraints = {
-        @UniqueConstraint(name = "unique_sbom_document", columnNames = {"image_reference", "content_hash"})
-})
+@Table(name = "sbom_documents")
 @Getter
 @Setter
 @NoArgsConstructor
