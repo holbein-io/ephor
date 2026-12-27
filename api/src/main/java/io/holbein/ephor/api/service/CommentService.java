@@ -2,6 +2,7 @@ package io.holbein.ephor.api.service;
 
 import io.holbein.ephor.api.auth.UserContextHolder;
 import io.holbein.ephor.api.entity.Comment;
+import io.holbein.ephor.api.entity.Comment.CommentType;
 import io.holbein.ephor.api.exception.ForbiddenException;
 import io.holbein.ephor.api.exception.ResourceNotFoundException;
 import io.holbein.ephor.api.model.enums.AuditAction;
@@ -16,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 @Slf4j
@@ -33,10 +35,16 @@ public class CommentService {
 
     @Transactional
     public Comment addComment(EntityType entityType, Long entityId, String body) {
+        return addComment(entityType, entityId, body, CommentType.triage);
+    }
+
+    @Transactional
+    public Comment addComment(EntityType entityType, Long entityId, String body, CommentType commentType) {
         Comment comment = Comment.builder()
                 .entityType(entityType)
                 .entityId(entityId)
                 .body(body)
+                .commentType(commentType)
                 .build();
 
         Comment saved = commentRepository.save(comment);
@@ -68,15 +76,26 @@ public class CommentService {
         Comment comment = commentRepository.findById(commentId)
                 .orElseThrow(() -> ResourceNotFoundException.comment(commentId));
 
+        delete(comment);
+    }
+
+    @Transactional
+    public boolean deleteComment(Long commentId, EntityType entityType, Long entityId) {
+        Optional<Comment> comment = commentRepository.findByIdAndEntityTypeAndEntityId(commentId, entityType, entityId);
+        comment.ifPresent(this::delete);
+        return comment.isPresent();
+    }
+
+    private void delete(Comment comment) {
         checkOwnership(comment);
 
         auditService.log(AuditAction.COMMENT_DELETED, comment.getEntityType(), comment.getEntityId(),
-                Map.of("commentId", commentId));
+                Map.of("commentId", comment.getId()));
 
         commentRepository.delete(comment);
     }
 
-    void checkOwnership(Comment comment) {
+    private void checkOwnership(Comment comment) {
         String currentUser = UserContextHolder.getUsername("anonymous");
         if (currentUser.equals(comment.getCreatedBy())) {
             return;

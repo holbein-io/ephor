@@ -10,7 +10,6 @@ import io.holbein.ephor.api.entity.Workload;
 import io.holbein.ephor.api.entity.WorkloadLabel;
 import io.holbein.ephor.api.exception.ResourceNotFoundException;
 import io.holbein.ephor.api.model.enums.EntityType;
-import io.holbein.ephor.api.repositories.CommentRepository;
 import io.holbein.ephor.api.repositories.TriageDecisionRepository;
 import io.holbein.ephor.api.repositories.VulnerabilityInstanceRepository;
 import io.holbein.ephor.api.repositories.VulnerabilityRepository;
@@ -36,7 +35,6 @@ public class VulnerabilitiesService {
 
     private final VulnerabilityRepository vulnerabilityRepository;
     private final VulnerabilityInstanceRepository vulnerabilityInstanceRepository;
-    private final CommentRepository commentRepository;
     private final CommentService commentService;
     private final TriageDecisionRepository triageDecisionRepository;
     private final RemediationService remediationService;
@@ -165,7 +163,7 @@ public class VulnerabilitiesService {
     }
 
     public List<Comment> getCommentsByVulnerabilityId(long vulnerabilityId) {
-        return commentRepository.findByEntityTypeAndEntityIdOrderByCreatedAtDesc(EntityType.VULNERABILITY, vulnerabilityId);
+        return commentService.getComments(EntityType.VULNERABILITY, vulnerabilityId).reversed();
     }
 
     @Transactional
@@ -175,26 +173,13 @@ public class VulnerabilitiesService {
             return null;
         }
 
-        Comment comment = Comment.builder()
-                .vulnerability(vulnerability)
-                .entityType(EntityType.VULNERABILITY)
-                .entityId(vulnerabilityId)
-                .body(request.getComment())
-                .commentType(request.getCommentType())
-                .build();
-
-        return commentRepository.save(comment);
+        return commentService.addComment(EntityType.VULNERABILITY, vulnerabilityId,
+                request.getComment(), request.getCommentType());
     }
 
     @Transactional
     public boolean deleteComment(long commentId, long vulnerabilityId) {
-        Optional<Comment> comment = commentRepository.findByIdAndEntityTypeAndEntityId(commentId, EntityType.VULNERABILITY, vulnerabilityId);
-        if (comment.isEmpty()) {
-            return false;
-        }
-        commentService.checkOwnership(comment.get());
-        commentRepository.delete(comment.get());
-        return true;
+        return commentService.deleteComment(commentId, EntityType.VULNERABILITY, vulnerabilityId);
     }
 
     public TriageInfoResponse getTriageInfo(long vulnerabilityId) {

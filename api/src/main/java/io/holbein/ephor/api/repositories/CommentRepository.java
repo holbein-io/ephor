@@ -11,8 +11,6 @@ import java.util.Optional;
 @Repository
 public interface CommentRepository extends JpaRepository<Comment, Long> {
 
-    List<Comment> findByEntityTypeAndEntityIdOrderByCreatedAtDesc(EntityType entityType, Long entityId);
-
     Optional<Comment> findByIdAndEntityTypeAndEntityId(Long id, EntityType entityType, Long entityId);
 
     List<Comment> findByEntityTypeAndEntityIdOrderByCreatedAtAsc(EntityType entityType, Long entityId);
