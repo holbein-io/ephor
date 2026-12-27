@@ -40,10 +40,6 @@ export const vulnerabilityService = {
     return apiClient.patch(`/vulnerabilities/${id}/status`, { status, apply_to_all: applyToAll });
   },
 
-  async getTriageInfo(id: number): Promise<any> {
-    return apiClient.get(`/vulnerabilities/${id}/triage-info`);
-  },
-
   async getComments(vulnerabilityId: number): Promise<Comment[]> {
     return apiClient.get(`/vulnerabilities/${vulnerabilityId}/comments`);
   },
@@ -62,33 +58,4 @@ export const vulnerabilityService = {
     return apiClient.delete(`/vulnerabilities/${vulnerabilityId}/comments/${commentId}`);
   },
 
-  async autoResolve(
-    gracePeriodDays: number = 30,
-    dryRun: boolean = false
-  ): Promise<{
-    resolved: number;
-    candidates: Array<{ id: number; cve_id: string; package_name: string; last_seen: string }>;
-  }> {
-    return apiClient.post('/vulnerabilities/auto-resolve', { gracePeriodDays, dryRun });
-  },
-
-  async reopen(id: number): Promise<{ message: string }> {
-    return apiClient.post(`/vulnerabilities/${id}/reopen`);
-  },
-
-  async search(query: string): Promise<PaginatedResponse<Vulnerability>> {
-    return apiClient.get('/vulnerabilities', { search: query, limit: 20 });
-  },
-
-  async getBySeverity(
-    severity: string[]
-  ): Promise<PaginatedResponse<Vulnerability & { affected_workloads: number }>> {
-    return apiClient.get('/vulnerabilities', { severity });
-  },
-
-  async getByNamespace(
-    namespace: string
-  ): Promise<PaginatedResponse<Vulnerability & { affected_workloads: number }>> {
-    return apiClient.get('/vulnerabilities', { namespace });
-  }
 };

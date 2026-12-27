@@ -25,22 +25,6 @@ public class ResourceNotFoundException extends ApiException {
         );
     }
 
-    public static ResourceNotFoundException workload(long id) {
-        return new ResourceNotFoundException(
-                ProblemType.WORKLOAD_NOT_FOUND,
-                String.format("Workload with ID %d was not found", id),
-                Map.of("workloadId", id)
-        );
-    }
-
-    public static ResourceNotFoundException scan(long id) {
-        return new ResourceNotFoundException(
-                ProblemType.SCAN_NOT_FOUND,
-                String.format("Scan with ID %d was not found", id),
-                Map.of("scanId", id)
-        );
-    }
-
     public static ResourceNotFoundException comment(long id) {
         return new ResourceNotFoundException(
                 ProblemType.COMMENT_NOT_FOUND,
@@ -54,30 +38,6 @@ public class ResourceNotFoundException extends ApiException {
                 ProblemType.COMMENT_NOT_FOUND,
                 String.format("Comment with ID %d was not found for vulnerability %d", commentId, vulnerabilityId),
                 Map.of("commentId", commentId, "vulnerabilityId", vulnerabilityId)
-        );
-    }
-
-    public static ResourceNotFoundException triageSession(long id) {
-        return new ResourceNotFoundException(
-                ProblemType.TRIAGE_SESSION_NOT_FOUND,
-                String.format("Triage session with ID %d was not found", id),
-                Map.of("sessionId", id)
-        );
-    }
-
-    public static ResourceNotFoundException triageDecision(long id) {
-        return new ResourceNotFoundException(
-                ProblemType.TRIAGE_DECISION_NOT_FOUND,
-                String.format("Triage decision with ID %d was not found", id),
-                Map.of("decisionId", id)
-        );
-    }
-
-    public static ResourceNotFoundException remediation(long id) {
-        return new ResourceNotFoundException(
-                ProblemType.REMEDIATION_NOT_FOUND,
-                String.format("Remediation with ID %d was not found", id),
-                Map.of("remediationId", id)
         );
     }
 

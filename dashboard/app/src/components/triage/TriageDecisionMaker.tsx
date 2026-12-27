@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { Button } from '../ui/button';
 import { Badge } from '../ui/badge';
 import { TriagePreparation } from '../../types';
-import { SEVERITY_COLORS } from '../../constants/colors';
+import { getSeverityColor } from '../../constants/colors';
 import { useTriageDecisions } from '../../hooks/useTriageData';
 import { AffectedWorkloads } from './AffectedWorkloads';
 
@@ -79,10 +79,6 @@ export function TriageDecisionMaker({
     // Keep index at 0 since the array will shrink after filtering
     // The next pending item will automatically appear at index 0
     setCurrentIndex(0);
-  };
-
-  const getSeverityColor = (severity: string) => {
-    return SEVERITY_COLORS[severity as keyof typeof SEVERITY_COLORS] || SEVERITY_COLORS.UNKNOWN;
   };
 
   if (isLoading) {

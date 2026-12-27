@@ -34,38 +34,6 @@ export function formatRelativeTime(date: string | Date): string {
   return formatDistanceToNow(parsedDate, { addSuffix: true });
 }
 
-export function getSeverityColor(severity: string): string {
-  switch (severity) {
-    case 'CRITICAL':
-      return 'text-severity-critical bg-severity-critical/15 border-severity-critical/30';
-    case 'HIGH':
-      return 'text-severity-high bg-severity-high/15 border-severity-high/30';
-    case 'MEDIUM':
-      return 'text-severity-medium bg-severity-medium/15 border-severity-medium/30';
-    case 'LOW':
-      return 'text-severity-low bg-severity-low/15 border-severity-low/30';
-    default:
-      return 'text-severity-unknown bg-severity-unknown/15 border-severity-unknown/30';
-  }
-}
-
-export function getStatusColor(status: string): string {
-  switch (status) {
-    case 'open':
-      return 'text-danger bg-danger/15 border-danger/30';
-    case 'triaged':
-      return 'text-accent bg-accent/15 border-accent/30';
-    case 'resolved':
-      return 'text-success bg-success/15 border-success/30';
-    case 'false_positive':
-      return 'text-severity-low bg-severity-low/15 border-severity-low/30';
-    case 'accepted_risk':
-      return 'text-warning bg-warning/15 border-warning/30';
-    default:
-      return 'text-text-secondary bg-bg-tertiary border-border';
-  }
-}
-
 export function formatStatus(status: string): string {
   switch (status) {
     case 'false_positive':
@@ -95,11 +63,6 @@ export function isActionableWorkload(workload: { status?: string; containers?: {
     return workload.containers.some((c) => ACTIONABLE_STATUSES.has(c.status));
   }
   return ACTIONABLE_STATUSES.has(workload.status ?? 'open');
-}
-
-export function truncateText(text: string, maxLength: number): string {
-  if (text.length <= maxLength) return text;
-  return text.slice(0, maxLength) + '...';
 }
 
 export interface ParsedImageRef {

@@ -45,17 +45,6 @@ export const authService = {
     }
   },
 
-  /**
-   * Get auth status
-   */
-  async getAuthStatus(): Promise<AuthResponse> {
-    try {
-      return await apiClient.get<AuthResponse>('/auth/status');
-    } catch {
-      return { authenticated: false };
-    }
-  },
-
   async getAuthConfig(): Promise<AuthConfig> {
     return apiClient.get<AuthConfig>('/auth/config');
   },

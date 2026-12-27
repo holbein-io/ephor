@@ -2,7 +2,6 @@ export { apiClient } from './client';
 export { vulnerabilityService } from './vulnerabilities.service';
 export { triageService } from './triage.service';
 export { dashboardService } from './dashboard.service';
-export { scanService } from './scan.service';
 export { remediationService } from './remediation.service';
 export { authService } from './auth.service';
 export { auditService } from './audit.service';

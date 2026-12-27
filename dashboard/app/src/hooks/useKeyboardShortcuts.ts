@@ -49,22 +49,3 @@ export function useKeyboardShortcuts(shortcuts: Shortcut[], enabled = true) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [handleKeyDown, enabled]);
 }
-
-export function formatShortcutKey(shortcut: Omit<Shortcut, 'handler' | 'description'>): string {
-  const parts: string[] = [];
-
-  if (shortcut.ctrl) {
-    // Use ⌘ on Mac, Ctrl on others
-    parts.push(navigator.platform.includes('Mac') ? '⌘' : 'Ctrl');
-  }
-  if (shortcut.alt) {
-    parts.push(navigator.platform.includes('Mac') ? '⌥' : 'Alt');
-  }
-  if (shortcut.shift) {
-    parts.push('⇧');
-  }
-
-  parts.push(shortcut.key.toUpperCase());
-
-  return parts.join('+');
-}

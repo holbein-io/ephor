@@ -76,11 +76,3 @@ export function KeyboardShortcutsHelp({ groups }: KeyboardShortcutsHelpProps) {
     </>
   );
 }
-
-export function ShortcutHint({ shortcut }: { shortcut: string }) {
-  return (
-    <kbd className="ml-2 px-1.5 py-0.5 text-xs font-mono text-text-tertiary bg-bg-tertiary border border-border rounded">
-      {shortcut}
-    </kbd>
-  );
-}

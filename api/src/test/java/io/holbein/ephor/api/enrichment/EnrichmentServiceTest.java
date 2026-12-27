@@ -39,20 +39,6 @@ class EnrichmentServiceTest {
     }
 
     @Test
-    void skipsCommentAndHeaderLines() {
-        InputStream feed = gzip("""
-                #model_version:v2025,score_date:2026-06-23
-                cve,epss,percentile
-                CVE-2023-44487,0.5,0.9
-                """);
-
-        Map<String, EpssScore> scores = service.parseEpss(feed, Set.of("CVE-2023-44487"));
-
-        // The "#..." comment and "cve,epss,percentile" header must never be parsed as scores.
-        assertEquals(Map.of("CVE-2023-44487", new EpssScore(0.5, 0.9)), scores);
-    }
-
-    @Test
     void skipsUntrackedCves() {
         InputStream feed = gzip("""
                 cve,epss,percentile

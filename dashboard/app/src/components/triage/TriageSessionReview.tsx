@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { AlertTriangle, Shield, MessageSquare, FileText, ExternalLink, ClipboardList } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { Badge } from '../ui/badge';
-import { SEVERITY_COLORS } from '../../constants/colors';
+import { getSeverityColor } from '../../constants/colors';
 import { cn, formatDate } from '../../utils';
 
 interface TriageDecision {
@@ -38,10 +38,6 @@ export function TriageSessionReview({
   isLoadingDecisions,
   isLoadingPreparations
 }: TriageSessionReviewProps) {
-  const getSeverityColor = (severity: string) => {
-    return SEVERITY_COLORS[severity as keyof typeof SEVERITY_COLORS] || SEVERITY_COLORS.UNKNOWN;
-  };
-
   const getStatusLabel = (status: string) => {
     switch (status) {
       case 'accepted_risk':

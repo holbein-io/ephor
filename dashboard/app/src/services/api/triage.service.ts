@@ -2,30 +2,10 @@ import { apiClient } from './client';
 import {
   TriageSession,
   TriageDecision,
-  TriagePreparation,
-  Vulnerability
+  TriagePreparation
 } from '../../types';
 
-export interface TriageReport {
-  days: number;
-  namespace?: string;
-  vulnerabilities: Vulnerability[];
-  total: number;
-}
-
-export interface TriageSessionMetrics {
-  total_vulnerabilities: number;
-  decisions_made: number;
-  accepted_risk: number;
-  false_positive: number;
-  needs_remediation: number;
-  average_decision_time?: number;
-}
-
 export const triageService = {
-  async getTriageReport(days: number = 7, namespace?: string): Promise<TriageReport> {
-    return apiClient.get('/triage/report', { days, namespace });
-  },
 
   async getSessions(): Promise<TriageSession[]> {
     return apiClient.get('/triage/sessions');
@@ -50,13 +30,6 @@ export const triageService = {
     message: string;
   }> {
     return apiClient.post('/triage/sessions', session);
-  },
-
-  async updateSession(
-    id: number,
-    updates: Partial<TriageSession>
-  ): Promise<{ message: string }> {
-    return apiClient.patch(`/triage/sessions/${id}`, updates);
   },
 
   async updateSessionStatus(
@@ -96,14 +69,4 @@ export const triageService = {
     return apiClient.delete(`/triage/preparations/${id}`);
   },
 
-  async getSessionMetrics(sessionId: number): Promise<TriageSessionMetrics> {
-    return apiClient.get(`/triage/sessions/${sessionId}/metrics`);
-  },
-
-  async completeSession(sessionId: number): Promise<{
-    message: string;
-    metrics: TriageSessionMetrics;
-  }> {
-    return apiClient.post(`/triage/sessions/${sessionId}/complete`);
-  }
 };

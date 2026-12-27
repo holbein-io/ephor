@@ -8,7 +8,7 @@ import java.util.Optional;
  *
  * Usage:
  *   UserContext user = UserContextHolder.getContext().orElseThrow();
- *   String author = UserContextHolder.getDisplayName("Anonymous");
+ *   String author = UserContextHolder.getUsername("anonymous");
  */
 public final class UserContextHolder {
 
@@ -22,17 +22,6 @@ public final class UserContextHolder {
      */
     public static Optional<UserContext> getContext() {
         return Optional.ofNullable(contextHolder.get());
-    }
-
-    /**
-     * Get the current user context, throwing if not authenticated.
-     */
-    public static UserContext requireContext() {
-        UserContext context = contextHolder.get();
-        if (context == null) {
-            throw new IllegalStateException("No user context available - user not authenticated");
-        }
-        return context;
     }
 
     /**
@@ -54,24 +43,6 @@ public final class UserContextHolder {
      */
     public static boolean isAuthenticated() {
         return contextHolder.get() != null;
-    }
-
-    /**
-     * Get the current user's display name, or a fallback if not authenticated.
-     */
-    public static String getDisplayName(String fallback) {
-        return getContext()
-                .map(UserContext::getEffectiveDisplayName)
-                .orElse(fallback);
-    }
-
-    /**
-     * Get the current user's email, or a fallback if not authenticated.
-     */
-    public static String getEmail(String fallback) {
-        return getContext()
-                .map(UserContext::email)
-                .orElse(fallback);
     }
 
     /**

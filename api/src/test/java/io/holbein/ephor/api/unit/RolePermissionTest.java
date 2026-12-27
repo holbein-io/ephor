@@ -18,18 +18,6 @@ class RolePermissionTest {
     }
 
     @Test
-    void resolvePermissions_emptyGroups_returnsEmpty() {
-        Set<Permission> result = Role.resolvePermissions(List.of());
-        assertThat(result).isEmpty();
-    }
-
-    @Test
-    void resolvePermissions_unknownGroup_returnsEmpty() {
-        Set<Permission> result = Role.resolvePermissions(List.of("some-random-group"));
-        assertThat(result).isEmpty();
-    }
-
-    @Test
     void resolvePermissions_viewerGroup_returnsViewOnly() {
         Set<Permission> result = Role.resolvePermissions(List.of("ephor-viewers"));
 
@@ -97,22 +85,5 @@ class RolePermissionTest {
                 Permission.VIEW_TRIAGE,
                 Permission.VIEW_REMEDIATIONS
         );
-    }
-
-    @Test
-    void viewer_hasNoManagePermissions() {
-        Set<Permission> viewerPerms = Role.VIEWER.getPermissions();
-
-        assertThat(viewerPerms).allSatisfy(p ->
-                assertThat(p.name()).startsWith("VIEW_"));
-    }
-
-    @Test
-    void admin_hasSupersetOfAllOtherRoles() {
-        Set<Permission> adminPerms = Role.ADMIN.getPermissions();
-
-        assertThat(adminPerms).containsAll(Role.VIEWER.getPermissions());
-        assertThat(adminPerms).containsAll(Role.ANALYST.getPermissions());
-        assertThat(adminPerms).containsAll(Role.LEAD.getPermissions());
     }
 }

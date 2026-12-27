@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { LucideIcon, ShieldOff, Search, FileQuestion, AlertCircle } from 'lucide-react';
+import { LucideIcon, Search, FileQuestion } from 'lucide-react';
 import { Button } from './ui/button';
 
 interface EmptyStateProps {
@@ -63,50 +63,6 @@ export function NoVulnerabilitiesFound({ onClearFilters }: { onClearFilters?: ()
         label: "Clear all filters",
         onClick: onClearFilters
       } : undefined}
-    />
-  );
-}
-
-export function NoVulnerabilitiesExist() {
-  return (
-    <EmptyState
-      icon={ShieldOff}
-      title="No vulnerabilities detected"
-      description="Great news! No vulnerabilities have been detected in your scanned workloads. Run a new scan to check for updates."
-    />
-  );
-}
-
-export function NoCommentsYet({ onAddComment }: { onAddComment: () => void }) {
-  return (
-    <EmptyState
-      icon={AlertCircle}
-      title="No comments yet"
-      description="Add notes about your investigation, findings, or remediation progress to help your team stay informed."
-      action={{
-        label: "Add first comment",
-        onClick: onAddComment
-      }}
-    />
-  );
-}
-
-export function NoTriageSession() {
-  return (
-    <EmptyState
-      icon={AlertCircle}
-      title="No session selected"
-      description="Select an existing triage session from the list or create a new one to start reviewing and triaging vulnerabilities."
-    />
-  );
-}
-
-export function NoRecentScans() {
-  return (
-    <EmptyState
-      icon={ShieldOff}
-      title="No recent scans"
-      description="No scans have been performed recently. Trigger a new scan to start identifying vulnerabilities in your workloads."
     />
   );
 }

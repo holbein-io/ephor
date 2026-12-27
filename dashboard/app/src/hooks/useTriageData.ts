@@ -17,14 +17,6 @@ export function useTriagePreparations(sessionId: number | undefined, enabled = f
   });
 }
 
-export function useTriageSessionMetrics(sessionId: number | undefined, enabled = false) {
-  return useQuery({
-    queryKey: ['triage-session-metrics', sessionId],
-    queryFn: () => triageService.getSessionMetrics(sessionId!),
-    enabled: enabled && !!sessionId
-  });
-}
-
 export function useCreateTriageSession(onSessionCreated?: (session: TriageSession) => void) {
   const queryClient = useQueryClient();
 
@@ -90,7 +82,6 @@ export function useDeleteTriageSession(onSessionDeleted?: (sessionId: number) =>
       queryClient.invalidateQueries({ queryKey: ['enhanced-triage-sessions'] });
       queryClient.removeQueries({ queryKey: ['triage-preparations', sessionId] });
       queryClient.removeQueries({ queryKey: ['triage-decisions', sessionId] });
-      queryClient.removeQueries({ queryKey: ['triage-session-metrics', sessionId] });
       onSessionDeleted?.(sessionId);
     }
   });
@@ -141,7 +132,6 @@ export function useCreateTriageDecision() {
     }) => triageService.createDecision(decisionData as any),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['triage-decisions'] });
-      queryClient.invalidateQueries({ queryKey: ['triage-session-metrics'] });
     }
   });
 }

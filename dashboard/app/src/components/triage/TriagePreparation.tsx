@@ -7,7 +7,7 @@ import { Badge } from '../ui/badge';
 import { Input } from '../ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { Vulnerability, TriagePreparation as TriagePreparationType } from '../../types';
-import { SEVERITY_COLORS } from '../../constants/colors';
+import { getSeverityColor } from '../../constants/colors';
 import { PriorityTierBadge } from '../PriorityTierBadge';
 import { ImageRef } from '../ImageRef';
 import { formatRelativeTime, debounce } from '../../utils';
@@ -112,10 +112,6 @@ export function TriagePreparation({
 
   const isVulnerabilityAdded = (vulnId: number): boolean => {
     return preparations?.some(p => p.vulnerability_id === vulnId) || false;
-  };
-
-  const getSeverityColor = (severity: string) => {
-    return SEVERITY_COLORS[severity as keyof typeof SEVERITY_COLORS] || SEVERITY_COLORS.UNKNOWN;
   };
 
   const handleOpenNotes = (vulnId: number) => {

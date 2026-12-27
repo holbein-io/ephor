@@ -291,25 +291,6 @@ export interface AffectedWorkload {
   labels?: Record<string, string>;
 }
 
-export interface TriageSessionMetrics {
-  session_id: number;
-  total_vulnerabilities: number;
-  decisions_made: number;
-  bulk_operations_count: number;
-  individual_decisions_count: number;
-  prep_duration_minutes?: number;
-  session_duration_minutes?: number;
-  efficiency_score?: number;
-  prep_completion_rate?: number;
-  decision_breakdown?: {
-    accept_risk?: number;
-    escalate?: number;
-    remediate?: number;
-    false_positive?: number;
-  };
-  calculated_at: string;
-}
-
 export interface SbomMetadata {
   id: string;
   image_reference: string;

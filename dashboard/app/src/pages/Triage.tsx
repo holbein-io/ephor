@@ -16,34 +16,34 @@ import {
   useDeleteTriagePreparation,
   useCreateTriageDecision
 } from '../hooks/useTriageData';
-import { useTriageState } from '../hooks/useTriageState';
 import { useUser } from '../contexts/UserContext';
 import { TriageSession, Vulnerability } from '../types';
 import { AlertCircle, CheckCircle2 } from 'lucide-react';
 
 export function Triage() {
   const { displayName } = useUser();
-  const { state, dispatch } = useTriageState({ prepLead: displayName });
+  const [currentSession, setCurrentSession] = useState<TriageSession | null>(null);
+  const [prepLead] = useState(displayName);
   const [prepMaximized, setPrepMaximized] = useState(false);
   const [sessionToDelete, setSessionToDelete] = useState<TriageSession | null>(null);
 
   const { data: sessions, isLoading: sessionsLoading } = useTriageSessions();
   const { data: preparations, isLoading: preparationsLoading } = useTriagePreparations(
-    state.currentSession?.id,
-    !!state.currentSession && ['PREPARING', 'ACTIVE', 'COMPLETED'].includes(state.currentSession.status)
+    currentSession?.id,
+    !!currentSession && ['PREPARING', 'ACTIVE', 'COMPLETED'].includes(currentSession.status)
   );
-  const { data: decisions, isLoading: decisionsLoading } = useTriageDecisions(state.currentSession?.id);
+  const { data: decisions, isLoading: decisionsLoading } = useTriageDecisions(currentSession?.id);
 
   const createSessionMutation = useCreateTriageSession((session) => {
-    dispatch({ type: 'SET_CURRENT_SESSION', payload: session });
+    setCurrentSession(session);
   });
-  const updateSessionStatusMutation = useUpdateSessionStatus(state.currentSession?.id, (session) => {
-    dispatch({ type: 'SET_CURRENT_SESSION', payload: session });
+  const updateSessionStatusMutation = useUpdateSessionStatus(currentSession?.id, (session) => {
+    setCurrentSession(session);
   });
   const deleteSessionMutation = useDeleteTriageSession((deletedId) => {
     setSessionToDelete(null);
-    if (state.currentSession?.id === deletedId) {
-      dispatch({ type: 'SET_CURRENT_SESSION', payload: null });
+    if (currentSession?.id === deletedId) {
+      setCurrentSession(null);
     }
   });
   const createPreparationMutation = useCreateTriagePreparation();
@@ -51,19 +51,19 @@ export function Triage() {
   const createDecisionMutation = useCreateTriageDecision();
 
   const handleSelectSession = useCallback((session: TriageSession) => {
-    dispatch({ type: 'SET_CURRENT_SESSION', payload: session });
-  }, [dispatch]);
+    setCurrentSession(session);
+  }, []);
 
   const handleCreateSession = useCallback(() => {
     createSessionMutation.mutate({
       session_date: new Date().toISOString(),
       status: 'PREPARING',
-      prep_lead: state.prepLead || 'System',
-      prep_notes: state.prepNotes || '',
-      attendees: state.attendees.filter(a => a).length > 0 ? state.attendees.filter(a => a) : [],
-      notes: state.sessionNotes || ''
+      prep_lead: prepLead || 'System',
+      prep_notes: '',
+      attendees: [],
+      notes: ''
     });
-  }, [state, createSessionMutation]);
+  }, [prepLead, createSessionMutation]);
 
   const handleConfirmDeleteSession = useCallback((session: TriageSession) => {
     deleteSessionMutation.mutate(session.id);
@@ -75,52 +75,52 @@ export function Triage() {
   }, [deleteSessionMutation]);
 
   const handleAddToSession = useCallback((vulnerability: Vulnerability, priority?: string, notes?: string) => {
-    if (!state.currentSession) return;
+    if (!currentSession) return;
     createPreparationMutation.mutate({
-      session_id: state.currentSession.id,
+      session_id: currentSession.id,
       vulnerability_id: vulnerability.id!,
       prep_status: 'pending',
       prep_notes: notes,
       priority_flag: priority,
-      prep_by: state.prepLead || 'System'
+      prep_by: prepLead || 'System'
     });
-  }, [state.currentSession, state.prepLead, createPreparationMutation]);
+  }, [currentSession, prepLead, createPreparationMutation]);
 
   const handleRemoveFromSession = useCallback((preparationId: number) => {
     deletePreparationMutation.mutate(preparationId);
   }, [deletePreparationMutation]);
 
   const handleStartSession = useCallback(() => {
-    if (!state.currentSession) return;
+    if (!currentSession) return;
     updateSessionStatusMutation.mutate({
-      sessionId: state.currentSession.id,
+      sessionId: currentSession.id,
       status: 'ACTIVE',
-      user: state.prepLead || 'System'
+      user: prepLead || 'System'
     });
-  }, [state.currentSession, state.prepLead, updateSessionStatusMutation]);
+  }, [currentSession, prepLead, updateSessionStatusMutation]);
 
   const handleCompleteSession = useCallback(() => {
-    if (!state.currentSession) return;
+    if (!currentSession) return;
     updateSessionStatusMutation.mutate({
-      sessionId: state.currentSession.id,
+      sessionId: currentSession.id,
       status: 'COMPLETED',
-      user: state.prepLead || 'System'
+      user: prepLead || 'System'
     });
-  }, [state.currentSession, state.prepLead, updateSessionStatusMutation]);
+  }, [currentSession, prepLead, updateSessionStatusMutation]);
 
   const handleMakeDecision = useCallback((vulnerabilityId: number, decision: any) => {
-    if (!state.currentSession) return;
+    if (!currentSession) return;
     createDecisionMutation.mutate({
-      session_id: state.currentSession.id,
+      session_id: currentSession.id,
       vulnerability_id: vulnerabilityId,
       status: decision.status,
       notes: decision.notes,
-      decided_by: state.prepLead || 'System',
+      decided_by: prepLead || 'System',
       assigned_to: decision.assigned_to,
       target_date: decision.target_date,
       priority: decision.priority
     });
-  }, [state.currentSession, state.prepLead, createDecisionMutation]);
+  }, [currentSession, prepLead, createDecisionMutation]);
 
   const prepCount = preparations?.length || 0;
   const decCount = decisions?.length || 0;
@@ -131,7 +131,7 @@ export function Triage() {
       {!prepMaximized && (
         <TriageSessionManager
           sessions={sessions as any}
-          currentSession={state.currentSession}
+          currentSession={currentSession}
           isLoading={sessionsLoading}
           onSelectSession={handleSelectSession}
           onCreateSession={handleCreateSession}
@@ -140,14 +140,14 @@ export function Triage() {
       )}
 
       <main className="flex-1 overflow-y-auto px-7 py-6 flex flex-col gap-4">
-        {state.currentSession ? (
+        {currentSession ? (
           <>
             <div className="flex items-center justify-between">
               <h2 className="font-display text-xl italic text-text-primary">
                 Triage Session
               </h2>
               <div className="flex gap-2">
-                {state.currentSession.status === 'PREPARING' && (
+                {currentSession.status === 'PREPARING' && (
                   <button
                     onClick={handleStartSession}
                     className="flex items-center gap-2 px-4 py-2 rounded-lg bg-accent-mint text-bg-primary text-sm font-semibold hover:bg-accent-mint/80 transition-colors"
@@ -156,7 +156,7 @@ export function Triage() {
                     Start Session
                   </button>
                 )}
-                {state.currentSession.status === 'ACTIVE' && (
+                {currentSession.status === 'ACTIVE' && (
                   <button
                     onClick={handleCompleteSession}
                     className="flex items-center gap-2 px-4 py-2 rounded-lg bg-accent text-white text-sm font-semibold hover:bg-accent-hover transition-colors"
@@ -169,7 +169,7 @@ export function Triage() {
             </div>
 
             <TriageWorkflowStepper
-              currentStatus={state.currentSession.status}
+              currentStatus={currentSession.status}
               preparationsCount={prepCount}
               decisionsCount={decCount}
             />
@@ -187,7 +187,7 @@ export function Triage() {
               ))}
             </div>
 
-            {state.currentSession.status === 'PREPARING' && (
+            {currentSession.status === 'PREPARING' && (
               <TriagePreparation
                 preparations={preparations as any}
                 onAddToSession={handleAddToSession}
@@ -197,16 +197,16 @@ export function Triage() {
               />
             )}
 
-            {state.currentSession.status === 'ACTIVE' && (
+            {currentSession.status === 'ACTIVE' && (
               <TriageDecisionMaker
                 preparations={preparations as any}
                 isLoading={preparationsLoading}
-                sessionId={state.currentSession.id}
+                sessionId={currentSession.id}
                 onMakeDecision={handleMakeDecision}
               />
             )}
 
-            {state.currentSession.status === 'COMPLETED' && (
+            {currentSession.status === 'COMPLETED' && (
               <TriageSessionReview
                 decisions={decisions as any}
                 preparations={preparations as any}
