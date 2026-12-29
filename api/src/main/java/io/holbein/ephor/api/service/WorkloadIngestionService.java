@@ -89,7 +89,7 @@ public class WorkloadIngestionService {
                         container.getId(), resolvedVulnerabilityIds, scanId);
             }
 
-            if (skipAutoResolve) {
+            if (skipAutoResolve || containerData.isScanFailed()) {
                 continue;
             }
 

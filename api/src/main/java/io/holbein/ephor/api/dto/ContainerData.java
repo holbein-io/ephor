@@ -25,6 +25,9 @@ public class ContainerData {
     private String osName;
     private List<String> repoDigests;
 
+    // Missing vulnerabilities then do not mean they are gone.
+    private boolean scanFailed;
+
     @Valid
     private List<VulnerabilityData> vulnerabilities = new ArrayList<>();
 }
