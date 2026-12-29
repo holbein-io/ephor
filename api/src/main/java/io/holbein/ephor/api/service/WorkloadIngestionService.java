@@ -4,6 +4,7 @@ import io.holbein.ephor.api.dto.ContainerData;
 import io.holbein.ephor.api.dto.WorkloadData;
 import io.holbein.ephor.api.dto.vulnerability.VulnerabilityData;
 import io.holbein.ephor.api.entity.*;
+import io.holbein.ephor.api.entity.VulnerabilityInstance.InstanceStatus;
 import io.holbein.ephor.api.model.enums.SeverityLevel;
 import io.holbein.ephor.api.repositories.*;
 import lombok.RequiredArgsConstructor;
@@ -15,6 +16,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.*;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 import static io.holbein.ephor.api.service.VulnerabilityFieldGuard.CVSS_V3_VECTOR;
 import static io.holbein.ephor.api.service.VulnerabilityFieldGuard.PACKAGE_CLASS;
@@ -27,6 +29,7 @@ import static io.holbein.ephor.api.service.VulnerabilityFieldGuard.truncate;
 public class WorkloadIngestionService {
 
     private static final Duration LAST_SEEN_REFRESH_INTERVAL = Duration.ofHours(1);
+    private static final int LOOKUP_BATCH_SIZE = 1000;
 
     private final ScanRepository scanRepository;
     private final WorkloadRepository workloadRepository;
@@ -52,7 +55,9 @@ public class WorkloadIngestionService {
 
         for (ContainerData containerData : workloadData.getContainers()) {
             Container container = upsertContainer(workload, containerData);
-            Set<Long> currentVulnerabilityIds = new LinkedHashSet<>();
+            Map<Long, InstanceStatus> instances = findInstanceStatuses(container.getId());
+            Set<Long> currentVulnerabilityIds = new HashSet<>();
+            Set<Long> resolvedVulnerabilityIds = new HashSet<>();
 
             if (containerData.getVulnerabilities() != null) {
                 for (VulnerabilityData vulnData : containerData.getVulnerabilities()) {
@@ -61,32 +66,49 @@ public class WorkloadIngestionService {
                         continue; // rejected during resolution, already logged and counted
                     }
 
-                    currentVulnerabilityIds.add(vulnerability.getId());
                     vulnerabilityCount++;
 
                     if (vulnData.getSeverity() == SeverityLevel.CRITICAL) {
                         criticalCount++;
                     }
-                    if (openOrReopenInstance(scan, container, vulnerability)) {
-                        reopenedCount++;
+                    if (!currentVulnerabilityIds.add(vulnerability.getId())) {
+                        continue;
+                    }
+
+                    InstanceStatus status = instances.get(vulnerability.getId());
+                    if (status == null) {
+                        openInstance(scan, container, vulnerability);
+                    } else if (status == InstanceStatus.resolved) {
+                        resolvedVulnerabilityIds.add(vulnerability.getId());
                     }
                 }
+            }
+
+            if (!resolvedVulnerabilityIds.isEmpty()) {
+                reopenedCount += vulnerabilityInstanceRepository.reopenResolvedForContainer(
+                        container.getId(), resolvedVulnerabilityIds, scanId);
             }
 
             if (skipAutoResolve) {
                 continue;
             }
 
-            List<Long> currentIds = new ArrayList<>(currentVulnerabilityIds);
-            autoResolvedVulnIds.addAll(findAutoResolvable(container.getId(), currentIds));
-
-            int resolvedForContainer = autoResolve(container.getId(), scanId, currentIds);
-            autoResolvedCount += resolvedForContainer;
-
-            if (resolvedForContainer > 0) {
-                log.info("Auto-resolved {} vulnerability instances for container {} in workload {}/{}",
-                        resolvedForContainer, container.getName(), workload.getNamespace(), workload.getName());
+            Set<Long> goneVulnerabilityIds = instances.entrySet().stream()
+                    .filter(e -> e.getValue() == InstanceStatus.open || e.getValue() == InstanceStatus.triaged)
+                    .map(Map.Entry::getKey)
+                    .filter(id -> !currentVulnerabilityIds.contains(id))
+                    .collect(Collectors.toSet());
+            if (goneVulnerabilityIds.isEmpty()) {
+                continue;
             }
+
+            autoResolvedVulnIds.addAll(goneVulnerabilityIds);
+            int resolvedForContainer = vulnerabilityInstanceRepository.autoResolveForContainer(
+                    container.getId(), scanId, goneVulnerabilityIds,
+                    String.format("Auto-resolved: Vulnerability no longer detected in scan %d", scanId));
+            autoResolvedCount += resolvedForContainer;
+            log.info("Auto-resolved {} vulnerability instances for container {} in workload {}/{}",
+                    resolvedForContainer, container.getName(), workload.getNamespace(), workload.getName());
         }
 
         return new WorkloadIngestResult(vulnerabilityCount, criticalCount, autoResolvedCount,
@@ -114,18 +136,29 @@ public class WorkloadIngestionService {
             }
         }
 
+        Map<VulnerabilityKey, Vulnerability> existing = findExisting(distinct.keySet());
         Map<VulnerabilityKey, Vulnerability> byKey = new HashMap<>();
         distinct.keySet().stream()
                 .sorted()
-                .forEach(key -> byKey.put(key, upsertVulnerability(key, distinct.get(key), now)));
+                .forEach(key -> byKey.put(key, upsertVulnerability(existing.get(key), distinct.get(key), now)));
 
         return new ResolvedVulnerabilities(byKey, rejected);
     }
 
-    private Vulnerability upsertVulnerability(VulnerabilityKey key, VulnerabilityData data, Instant now) {
-        Vulnerability existing = vulnerabilityRepository.findByNaturalKey(
-                key.cveId(), key.packageName(), key.packageVersion(), key.scannerType()).orElse(null);
+    // One query per finding would make Hibernate dirty-check every loaded entity each time.
+    private Map<VulnerabilityKey, Vulnerability> findExisting(Set<VulnerabilityKey> keys) {
+        List<String> cveIds = keys.stream().map(VulnerabilityKey::cveId).distinct().toList();
+        Map<VulnerabilityKey, Vulnerability> existing = new HashMap<>();
+        for (int from = 0; from < cveIds.size(); from += LOOKUP_BATCH_SIZE) {
+            List<String> batch = cveIds.subList(from, Math.min(from + LOOKUP_BATCH_SIZE, cveIds.size()));
+            vulnerabilityRepository.findAllByCveIdIn(batch).stream()
+                    .filter(vulnerability -> keys.contains(VulnerabilityKey.of(vulnerability)))
+                    .forEach(vulnerability -> existing.putIfAbsent(VulnerabilityKey.of(vulnerability), vulnerability));
+        }
+        return existing;
+    }
 
+    private Vulnerability upsertVulnerability(Vulnerability existing, VulnerabilityData data, Instant now) {
         if (existing != null) {
             applyScannerUpdates(existing, data, now);
             return existing;
@@ -179,48 +212,18 @@ public class WorkloadIngestionService {
         }
     }
 
-    private boolean openOrReopenInstance(Scan scan, Container container, Vulnerability vulnerability) {
-        Optional<VulnerabilityInstance> existing = vulnerabilityInstanceRepository
-                .findByVulnerabilityIdAndContainerId(vulnerability.getId(), container.getId());
-
-        if (existing.isEmpty()) {
-            vulnerabilityInstanceRepository.save(VulnerabilityInstance.builder()
-                    .vulnerability(vulnerability)
-                    .container(container)
-                    .scan(scan)
-                    .status(VulnerabilityInstance.InstanceStatus.open)
-                    .build());
-            return false;
-        }
-
-        if (existing.get().getStatus() != VulnerabilityInstance.InstanceStatus.resolved) {
-            return false;
-        }
-
-        int updated = vulnerabilityInstanceRepository.reopenResolvedForContainer(
-                container.getId(), vulnerability.getId(), scan.getId());
-
-        if (updated > 0) {
-            log.debug("Reopened vulnerability instance: {} for container {} in workload {}/{}",
-                    vulnerability.getCveId(), container.getName(),
-                    container.getWorkload().getNamespace(), container.getWorkload().getName());
-        }
-        return updated > 0;
+    private Map<Long, InstanceStatus> findInstanceStatuses(long containerId) {
+        return vulnerabilityInstanceRepository.findStatusesByContainerId(containerId).stream()
+                .collect(Collectors.toMap(row -> (Long) row[0], row -> (InstanceStatus) row[1]));
     }
 
-    private List<Long> findAutoResolvable(long containerId, List<Long> currentVulnerabilityIds) {
-        return currentVulnerabilityIds.isEmpty()
-                ? vulnerabilityInstanceRepository.findAllUnresolvedVulnerabilityIdsForContainer(containerId)
-                : vulnerabilityInstanceRepository.findVulnerabilityIdsToAutoResolve(containerId, currentVulnerabilityIds);
-    }
-
-    private int autoResolve(long containerId, long scanId, List<Long> currentVulnerabilityIds) {
-        String reason = String.format("Auto-resolved: Vulnerability no longer detected in scan %d", scanId);
-
-        return currentVulnerabilityIds.isEmpty()
-                ? vulnerabilityInstanceRepository.autoResolveAllForContainer(containerId, scanId, reason)
-                : vulnerabilityInstanceRepository.autoResolveForContainer(
-                        containerId, scanId, currentVulnerabilityIds, reason);
+    private void openInstance(Scan scan, Container container, Vulnerability vulnerability) {
+        vulnerabilityInstanceRepository.save(VulnerabilityInstance.builder()
+                .vulnerability(vulnerability)
+                .container(container)
+                .scan(scan)
+                .status(InstanceStatus.open)
+                .build());
     }
 
     private Workload upsertWorkload(Scan scan, WorkloadData workloadData) {

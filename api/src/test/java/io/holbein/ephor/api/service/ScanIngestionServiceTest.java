@@ -7,6 +7,7 @@ import io.holbein.ephor.api.dto.WorkloadData;
 import io.holbein.ephor.api.dto.vulnerability.VulnerabilityData;
 import io.holbein.ephor.api.entity.Vulnerability;
 import io.holbein.ephor.api.entity.VulnerabilityInstance;
+import io.holbein.ephor.api.entity.VulnerabilityInstance.InstanceStatus;
 import io.holbein.ephor.api.entity.Workload;
 import io.holbein.ephor.api.model.enums.ScanStatus;
 import io.holbein.ephor.api.model.enums.SeverityLevel;
@@ -20,11 +21,16 @@ import org.hibernate.SessionFactory;
 import org.hibernate.stat.Statistics;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.time.Instant;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.CompletableFuture;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -320,6 +326,56 @@ class ScanIngestionServiceTest extends BaseIntegrationTest {
         assertThat(vulnerabilityRepository.findAll().getFirst().getFixedVersion()).isEqualTo("3.0.2");
     }
 
+    @ParameterizedTest
+    @EnumSource(value = InstanceStatus.class, names = {"accepted_risk", "false_positive"})
+    void rescan_leavesUserDecisionsAlone(InstanceStatus decision) {
+        List<VulnerabilityData> vulns = buildVulns(1);
+        ingestNginx(vulns);
+        VulnerabilityInstance decided = vulnerabilityInstanceRepository.findAll().getFirst();
+        decided.setStatus(decision);
+        vulnerabilityInstanceRepository.save(decided);
+
+        assertThat(ingestNginx(List.of()).getAutoResolved()).isZero();
+        assertThat(ingestNginx(vulns).getReopened()).isZero();
+
+        assertThat(vulnerabilityInstanceRepository.findAll()).singleElement()
+                .extracting(VulnerabilityInstance::getStatus).isEqualTo(decision);
+    }
+
+    @Test
+    void rescan_queryCountDoesNotGrowWithFindings() {
+        List<VulnerabilityData> vulns = buildVulns(200);
+        ingestNginx(vulns);
+
+        Statistics stats = resetStatistics();
+        ingestNginx(vulns);
+
+        assertThat(stats.getPrepareStatementCount()).isLessThan(30);
+        assertThat(vulnerabilityInstanceRepository.count()).isEqualTo(200);
+    }
+
+    @Test
+    void concurrentScansWithTheSameNewFindings_bothSucceed() {
+        List<VulnerabilityData> vulns = buildVulns(200);
+
+        List<CompletableFuture<ScanIngestResponse>> scans = Stream.of("ns1", "ns2")
+                .map(namespace -> CompletableFuture.supplyAsync(() -> scanIngestionService.ingestScan(
+                        buildRequest(namespace, "scan", List.of(buildWorkload(namespace, "web-app",
+                                Workload.WorkloadKind.Deployment,
+                                List.of(buildContainer("nginx", "nginx", "1.25", vulns))))))))
+                .toList();
+
+        assertThat(scans).allSatisfy(scan -> assertThat(scan.join().getFailedWorkloads()).isZero());
+        assertThat(vulnerabilityRepository.count()).isEqualTo(200);
+        assertThat(vulnerabilityInstanceRepository.count()).isEqualTo(400);
+    }
+
+    private ScanIngestResponse ingestNginx(List<VulnerabilityData> vulns) {
+        return scanIngestionService.ingestScan(buildRequest("ns1", "scan",
+                List.of(buildWorkload("ns1", "web-app", Workload.WorkloadKind.Deployment,
+                        List.of(buildContainer("nginx", "nginx", "1.25", vulns))))));
+    }
+
     private Statistics resetStatistics() {
         Statistics stats = entityManagerFactory.unwrap(SessionFactory.class).getStatistics();
         stats.clear();
@@ -356,6 +412,12 @@ class ScanIngestionServiceTest extends BaseIntegrationTest {
         cd.setImageTag(imageTag);
         cd.setVulnerabilities(vulns);
         return cd;
+    }
+
+    private List<VulnerabilityData> buildVulns(int count) {
+        return IntStream.range(0, count)
+                .mapToObj(i -> buildVuln("CVE-2025-" + (1000 + i), "openssl", "3.0.1", SeverityLevel.HIGH))
+                .toList();
     }
 
     private VulnerabilityData buildVuln(String cveId, String packageName, String packageVersion,

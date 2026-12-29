@@ -111,4 +111,11 @@
                  stripComments="false"/>
     </changeSet>
 
+    <changeSet id="017-batch-finding-ids" author="ephor">
+        <sqlFile path="017_batch_finding_ids.sql"
+                 relativeToChangelogFile="true"
+                 splitStatements="false"
+                 stripComments="false"/>
+    </changeSet>
+
 </databaseChangeLog>
