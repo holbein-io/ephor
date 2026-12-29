@@ -39,7 +39,7 @@ class ApiClient {
         if (import.meta.env.DEV) {
           console.log(`[API] ${response.config.method?.toUpperCase()} ${response.config.url}`, response.data);
         }
-        return response.data;
+        return response;
       },
       (error: AxiosError) => {
         if (error.response) {
@@ -70,23 +70,23 @@ class ApiClient {
   }
 
   get<T = any>(url: string, params?: any): Promise<T> {
-    return this.instance.get(url, { params });
+    return this.instance.get<T>(url, { params }).then((response) => response.data);
   }
 
   post<T = any>(url: string, data?: any): Promise<T> {
-    return this.instance.post(url, data);
+    return this.instance.post<T>(url, data).then((response) => response.data);
   }
 
   put<T = any>(url: string, data?: any): Promise<T> {
-    return this.instance.put(url, data);
+    return this.instance.put<T>(url, data).then((response) => response.data);
   }
 
   patch<T = any>(url: string, data?: any): Promise<T> {
-    return this.instance.patch(url, data);
+    return this.instance.patch<T>(url, data).then((response) => response.data);
   }
 
   delete<T = any>(url: string): Promise<T> {
-    return this.instance.delete(url);
+    return this.instance.delete<T>(url).then((response) => response.data);
   }
 }
 
