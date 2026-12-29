@@ -21,9 +21,8 @@ import { TriageSession, Vulnerability } from '../types';
 import { AlertCircle, CheckCircle2 } from 'lucide-react';
 
 export function Triage() {
-  const { displayName } = useUser();
+  const { displayName: prepLead } = useUser();
   const [currentSession, setCurrentSession] = useState<TriageSession | null>(null);
-  const [prepLead] = useState(displayName);
   const [prepMaximized, setPrepMaximized] = useState(false);
   const [sessionToDelete, setSessionToDelete] = useState<TriageSession | null>(null);
 
