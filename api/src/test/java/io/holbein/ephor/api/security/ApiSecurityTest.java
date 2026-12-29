@@ -62,6 +62,9 @@ class ApiSecurityTest extends BaseIntegrationTest {
     void viewer_canRead_cannotWrite() throws Exception {
         mvc.perform(get("/vulnerabilities").with(user("vera", "ephor-viewers"))).andExpect(status().isOk());
         mvc.perform(delete("/triage/sessions/1").with(user("vera", "ephor-viewers"))).andExpect(status().isForbidden());
+        mvc.perform(post("/scans/ingest").with(user("vera", "ephor-viewers"))
+                        .contentType(MediaType.APPLICATION_JSON).content(INGEST_BODY))
+                .andExpect(status().isForbidden());
     }
 
     @Test

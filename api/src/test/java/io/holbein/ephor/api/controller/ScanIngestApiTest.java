@@ -4,13 +4,17 @@ import io.holbein.ephor.api.service.BaseIntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
+import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.UUID;
+import java.util.zip.GZIPOutputStream;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -38,14 +42,38 @@ class ScanIngestApiTest extends BaseIntegrationTest {
                 .andExpect(jsonPath("$.auto_resolved").value(1));
     }
 
+    @Test
+    void gzippedRequest_isAccepted() throws Exception {
+        sendGzipped(request(FINDING, FINDING).getBytes(StandardCharsets.UTF_8), 1)
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.vulnerabilities").value(2));
+    }
+
+    @Test
+    void gzipBomb_isRejected() throws Exception {
+        byte[] megabyte = " ".repeat(1024 * 1024).getBytes(StandardCharsets.UTF_8);
+
+        sendGzipped(megabyte, 257).andExpect(status().is(413));
+    }
+
+    private ResultActions sendGzipped(byte[] block, int times) throws Exception {
+        ByteArrayOutputStream gzipped = new ByteArrayOutputStream();
+        try (GZIPOutputStream gzip = new GZIPOutputStream(gzipped)) {
+            for (int i = 0; i < times; i++) {
+                gzip.write(block);
+            }
+        }
+        return send(post("/scans/ingest").header(HttpHeaders.CONTENT_ENCODING, "gzip").content(gzipped.toByteArray()));
+    }
+
     private ResultActions ingest(String app, String sidecar) throws Exception {
-        return send(post("/scans/ingest").content(request(app, sidecar)));
+        return send(post("/scans/ingest").content(request(app, sidecar)))
+                .andExpect(status().isCreated());
     }
 
     private ResultActions send(MockHttpServletRequestBuilder request) throws Exception {
         return mvc.perform(request.contentType(MediaType.APPLICATION_JSON)
-                        .with(jwt().jwt(token -> token.claim("groups", List.of("ephor-scanners")))))
-                .andExpect(status().isCreated());
+                        .with(jwt().jwt(token -> token.claim("groups", List.of("ephor-scanners")))));
     }
 
     private String request(String app, String sidecar) {

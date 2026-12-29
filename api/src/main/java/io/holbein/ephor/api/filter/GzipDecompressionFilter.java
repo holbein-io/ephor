@@ -1,5 +1,7 @@
 package io.holbein.ephor.api.filter;
 
+import io.holbein.ephor.api.exception.ApiException;
+import io.holbein.ephor.api.exception.ProblemType;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ReadListener;
 import jakarta.servlet.ServletException;
@@ -16,6 +18,8 @@ import java.util.zip.GZIPInputStream;
 
 @Slf4j
 public class GzipDecompressionFilter extends OncePerRequestFilter {
+
+    private static final long MAX_DECOMPRESSED_BYTES = 256L * 1024 * 1024;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
@@ -57,6 +61,7 @@ public class GzipDecompressionFilter extends OncePerRequestFilter {
     private static class DelegatingServletInputStream extends ServletInputStream {
 
         private final InputStream delegate;
+        private long bytesRead;
 
         public DelegatingServletInputStream(InputStream delegate) {
             this.delegate = delegate;
@@ -64,12 +69,26 @@ public class GzipDecompressionFilter extends OncePerRequestFilter {
 
         @Override
         public int read() throws IOException {
-            return delegate.read();
+            int value = delegate.read();
+            if (value >= 0) {
+                count(1);
+            }
+            return value;
         }
 
         @Override
         public int read(byte[] b, int off, int len) throws IOException {
-            return delegate.read(b, off, len);
+            int read = delegate.read(b, off, len);
+            count(read);
+            return read;
+        }
+
+        private void count(int read) {
+            bytesRead += Math.max(read, 0);
+            if (bytesRead > MAX_DECOMPRESSED_BYTES) {
+                throw new ApiException(ProblemType.PAYLOAD_TOO_LARGE,
+                        "Decompressed request body exceeds %d bytes".formatted(MAX_DECOMPRESSED_BYTES));
+            }
         }
 
         @Override

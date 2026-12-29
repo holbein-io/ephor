@@ -6,13 +6,13 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
-public class SbomFilterConfig {
+public class GzipFilterConfig {
 
     @Bean
     public FilterRegistrationBean<GzipDecompressionFilter> gzipDecompressionFilter() {
         FilterRegistrationBean<GzipDecompressionFilter> registration = new FilterRegistrationBean<>();
         registration.setFilter(new GzipDecompressionFilter());
-        registration.addUrlPatterns("/sbom/ingest");
+        registration.addUrlPatterns("/scans/ingest", "/sbom/ingest");
         registration.setOrder(1);
         return registration;
     }

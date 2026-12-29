@@ -21,6 +21,9 @@ public enum ProblemType {
     MISSING_REQUIRED_FIELD("/problems/missing-required-field", "Missing Required Field", HttpStatus.BAD_REQUEST),
     INVALID_FORMAT("/problems/invalid-format", "Invalid Format", HttpStatus.BAD_REQUEST),
 
+    // Payload Too Large (413)
+    PAYLOAD_TOO_LARGE("/problems/payload-too-large", "Payload Too Large", HttpStatus.CONTENT_TOO_LARGE),
+
     // Business Logic Errors (422)
     CANNOT_REOPEN_VULNERABILITY("/problems/cannot-reopen-vulnerability", "Cannot Reopen Vulnerability", HttpStatus.UNPROCESSABLE_ENTITY),
 
