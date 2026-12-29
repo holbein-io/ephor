@@ -99,6 +99,9 @@ The dashboard is available at `http://localhost:3000` and auto-proxies `/api` re
 
 # Dashboard tests
 cd dashboard/app && npm test
+
+# Browser tests, on a throwaway stack they start with Docker Compose
+cd dashboard/app && npx playwright install chromium && npm run test:e2e
 ```
 
 ## Kubernetes Deployment

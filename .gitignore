@@ -38,6 +38,8 @@ out/
 
 ### Node ###
 node_modules/
+playwright-report/
+test-results/
 dist/
 *.tsbuildinfo
 .npm

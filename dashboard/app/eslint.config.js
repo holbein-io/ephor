@@ -4,7 +4,7 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 
 export default tseslint.config(
   {
-    files: ['src/**/*.ts', 'src/**/*.tsx'],
+    files: ['src/**/*.ts', 'src/**/*.tsx', 'e2e/**/*.ts'],
     ignores: ['**/*.config.ts', 'dist/**', 'node_modules/**'],
     extends: [
       ...tseslint.configs.recommended,

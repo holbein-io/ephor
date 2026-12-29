@@ -1,0 +1,16 @@
+# Throwaway stack for the browser tests, used on top of docker-compose.yml.
+services:
+  postgres:
+    container_name: !reset null
+    ports: !reset []
+    volumes: !reset []
+    tmpfs: /var/lib/postgresql/data
+  api:
+    container_name: !reset null
+    ports: !reset []
+    environment:
+      EPHOR_ENRICHMENT_ENABLED: "false"
+  dashboard:
+    container_name: !reset null
+    ports: !override
+      - "127.0.0.1:3100:8080"

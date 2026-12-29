@@ -55,6 +55,9 @@ See the [README](README.md) for full setup details.
 
 # Dashboard
 cd dashboard/app && npm test
+
+# Browser tests (needs Docker)
+cd dashboard/app && npx playwright install chromium && npm run test:e2e
 ```
 
 Please ensure all tests pass before submitting a pull request.
