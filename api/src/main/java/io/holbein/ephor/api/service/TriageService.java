@@ -156,7 +156,8 @@ public class TriageService {
 
         AuditAction auditAction = switch (targetStatus) {
             case ACTIVE -> AuditAction.TRIAGE_SESSION_STARTED;
-            case COMPLETED, CANCELLED -> AuditAction.TRIAGE_SESSION_COMPLETED;
+            case COMPLETED -> AuditAction.TRIAGE_SESSION_COMPLETED;
+            case CANCELLED -> AuditAction.TRIAGE_SESSION_CANCELLED;
             default -> null;
         };
         if (auditAction != null) {

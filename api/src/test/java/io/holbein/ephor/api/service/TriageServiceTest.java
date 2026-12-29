@@ -6,6 +6,7 @@ import io.holbein.ephor.api.dto.triage.session.ChangeSessionStatusRequest;
 import io.holbein.ephor.api.dto.triage.session.CreateSessionRequest;
 import io.holbein.ephor.api.dto.triage.session.SessionResponse;
 import io.holbein.ephor.api.dto.triage.shared.DeleteResponse;
+import io.holbein.ephor.api.entity.AuditLog;
 import io.holbein.ephor.api.entity.Remediation;
 import io.holbein.ephor.api.entity.Vulnerability;
 import io.holbein.ephor.api.model.enums.AuditAction;
@@ -101,6 +102,19 @@ class TriageServiceTest extends BaseIntegrationTest {
                     assertThat(entry.getEntityId()).isEqualTo(session.id());
                     assertThat(entry.getDetails()).contains("\"decisionsRemoved\": 1");
                 });
+    }
+
+    @Test
+    void changeSessionStatus_auditsCancellationAsCancelled() {
+        SessionResponse session = activeSessionWithDecision(DecisionStatus.accepted_risk);
+
+        triageService.changeSessionStatus(session.id(),
+                new ChangeSessionStatusRequest(SessionStatus.CANCELLED, "alice", null, null));
+
+        assertThat(auditLogRepository.findAll())
+                .extracting(AuditLog::getAction)
+                .contains(AuditAction.TRIAGE_SESSION_CANCELLED)
+                .doesNotContain(AuditAction.TRIAGE_SESSION_COMPLETED);
     }
 
     @Test
