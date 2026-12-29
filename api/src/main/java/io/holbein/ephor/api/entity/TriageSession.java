@@ -77,9 +77,6 @@ public class TriageSession {
     @OneToMany(mappedBy = "triageSession", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<TriagePreparation> preparations = new ArrayList<>();
 
-    @OneToOne(mappedBy = "triageSession", cascade = CascadeType.ALL, orphanRemoval = true)
-    private TriageSessionMetrics metrics;
-
     @PrePersist
     protected void onCreate() {
         createdAt = Instant.now();

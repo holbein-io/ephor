@@ -35,8 +35,7 @@ public final class SessionMapper {
                 entity.getPreparations().size(),
                 entity.getDecisions().size(),
                 entity.getCreatedAt(),
-                entity.getUpdatedAt(),
-                null // metrics - populated separately when needed
+                entity.getUpdatedAt()
         );
     }
 }

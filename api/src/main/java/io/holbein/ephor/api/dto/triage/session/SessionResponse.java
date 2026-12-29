@@ -1,6 +1,5 @@
 package io.holbein.ephor.api.dto.triage.session;
 
-import io.holbein.ephor.api.dto.triage.metrics.SessionMetricsResponse;
 import io.holbein.ephor.api.model.enums.SessionStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -30,8 +29,5 @@ public record SessionResponse(
         int decisionsCount,
 
         Instant createdAt,
-        Instant updatedAt,
-
-        @Schema(description = "Session metrics, included when session status is COMPLETED")
-        SessionMetricsResponse metrics
+        Instant updatedAt
 ) {}

@@ -112,8 +112,6 @@ release-please is configured with `bump-minor-pre-major`, so the release needs a
 
 ## Open questions
 
-- Notification settings and triage session metrics were not judged. The same usage test
-  applies.
 - Whether the web dashboard becomes a read-only view for ITSEC, with new write features
   built only in ephor-tui, so nothing is built twice.
 

@@ -104,4 +104,11 @@
                  stripComments="false"/>
     </changeSet>
 
+    <changeSet id="016-drop-unused-tables" author="ephor">
+        <sqlFile path="016_drop_unused_tables.sql"
+                 relativeToChangelogFile="true"
+                 splitStatements="false"
+                 stripComments="false"/>
+    </changeSet>
+
 </databaseChangeLog>
