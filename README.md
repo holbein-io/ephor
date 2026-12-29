@@ -126,7 +126,7 @@ The API does not start without an OIDC issuer and audience. See the [authenticat
 | `externalDatabase.host` | External database hostname (when `postgresql.enabled=false`) | `""` |
 | `api.image.tag` | API image tag | Chart `appVersion` |
 | `dashboard.image.tag` | Dashboard image tag | Chart `appVersion` |
-| `api.resources.limits.memory` | API memory limit | `1Gi` |
+| `api.resources.limits.memory` | API memory limit | `2Gi` |
 
 To use an external database instead of the bundled PostgreSQL:
 

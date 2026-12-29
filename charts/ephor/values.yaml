@@ -16,7 +16,7 @@ api:
       memory: 256Mi
       cpu: 250m
     limits:
-      memory: 1Gi
+      memory: 2Gi
   probes:
     startup:
       path: /api/v1/actuator/health/liveness
